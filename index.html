@@ -77,6 +77,9 @@ footer form{margin:28px auto 18px}.pages a{font-size:13px;opacity:.85}footer .co
 <p class="copy">© REMÈDE24 - <span id="yr"></span></p>
 
 </div></footer>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const R=['Politique','Économie','Société','Sports','Culture','Technologie','Sécurité','Afrique'];
 const TV=['REMÈDE24 TV','Remède24 Flash','Grands Reportages','Décryptage','Le Direct'];
@@ -90,15 +93,11 @@ const P={'Qui sommes-nous ?':"REMÈDE24 est une plateforme médiatique numériqu
 'Politique éditoriale et déontologie':"Vérification des faits, pluralité des sources, droit de réponse et correction des erreurs.",
 'Partenariats et publicité':"Contactez-nous pour vos annonces et partenariats."};
 
-function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
-function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){alert("Enregistrement impossible sur ce navigateur (espace plein ou bloqué).");return false}}
-const demo=[...R,...TV].map((c,i)=>({id:i+1,t:`${c} : titre de votre article de démonstration`,c,r:`Chapeau d'exemple pour la rubrique ${c}. Remplacez ce texte depuis l'espace administrateur.`,b:"Ceci est un article de démonstration.\n\nLe texte complet de votre journaliste s'affichera ici.",a:'La Rédaction',d:Date.now()-i*36e5,img:'',v:'',n:0}));
-let A=load('r24a',demo),U=load('r24u',"Bienvenue sur REMÈDE24 : remplacez ce message par votre information urgente.");
-
+firebase.initializeApp({apiKey:"AIzaSyC5d3oEhRDJ3ce7EwvuhAxBXdMgZh1SLBI",authDomain:"remede24.firebaseapp.com",projectId:"remede24",storageBucket:"remede24.firebasestorage.app",messagingSenderId:"1074965334030",appId:"1:1074965334030:web:b87b0b48234ef5ef33145f"});
+const auth=firebase.auth(),db=firebase.firestore(),arts=db.collection('articles'),site=db.doc('config/site'),seen=new Set();
+let A=[],U='';
 let ok=false;
-let S=load('r24s',{logo:'',slogan:'Informer. Éclairer. Agir.',Facebook:'https://facebook.com',X:'https://x.com',YouTube:'https://youtube.com',WhatsApp:'https://whatsapp.com'}),E=0;
-S={Instagram:'https://instagram.com',TikTok:'https://tiktok.com',...S};
-Object.assign(P,load('r24p',{}));
+let S={logo:'',slogan:'Informer. Éclairer. Agir.',Facebook:'https://facebook.com',Instagram:'https://instagram.com',X:'https://x.com',YouTube:'https://youtube.com',TikTok:'https://tiktok.com',WhatsApp:'https://whatsapp.com'},E=0;
 const NET=['Facebook','Instagram','X','YouTube','TikTok','WhatsApp'];
 const ICO={TikTok:'<path d="M14 2h3c.3 2.6 2 4.300 4.500 4.600v3.200c-1.700 0-3.200-.5-4.500-1.400v7a6.500 6.500 0 11-6.500-6.500h1v3.300a3.200 3.200 0 102.5 3.200z"/>',Facebook:'<path d="M14 22v-8h3l.5-4H14V8c0-1 .5-2 2-2h2V2.500L15 2c-3 0-5 2-5 5v3H7v4h3v8z"/>',
 Instagram:'<path fill-rule="evenodd" d="M7 2h10a5 5 0 015 5v10a5 5 0 01-5 5H7a5 5 0 01-5-5V7a5 5 0 015-5zm0 2a3 3 0 00-3 3v10a3 3 0 003 3h10a3 3 0 003-3V7a3 3 0 00-3-3zm5 3a5 5 0 110 10 5 5 0 010-10zm0 2a3 3 0 100 6 3 3 0 000-6zm5.3-3.500a1.2 1.2 0 110 2.400 1.2 1.2 0 010-2.400z"/>',
@@ -115,7 +114,7 @@ const card=a=>`<a href="#/a/${a.id}">${ph(a)}<h3>${e(a.t)}</h3><p>${e(a.r)}</p><
 const list=(t,l)=>`<section><h2>${e(t)}</h2><div class="grid">${l.map(card).join('')||'<p>Aucun article pour le moment.</p>'}</div></section>`;
 const tags=l=>`<div class="tags">${l.map(c=>`<a href="#/r/${c}">${c}</a>`).join('')}</div>`;
 
-function shrink(f,max,type){return new Promise((ok,ko)=>{if(!f)return ok('');const im=new Image();im.onload=()=>{const k=Math.min(1,max/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL(type,.75))};im.onerror=()=>{alert("Cette image n'a pas pu être lue.");ko()};im.src=URL.createObjectURL(f)})}
+function shrink(f,max,type){return new Promise((ok,ko)=>{if(!f)return ok('');const im=new Image();im.onload=()=>{const k=Math.min(1,max/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL(type,.6))};im.onerror=()=>{alert("Cette image n'a pas pu être lue.");ko()};im.src=URL.createObjectURL(f)})}
 function brand(){
  const l=S.logo?`<img src="${e(S.logo)}" alt="REMÈDE24" style="height:44px;display:block">`:'REMÈDE<b>24</b>';
  document.querySelectorAll('.logo').forEach(x=>x.innerHTML=l);
@@ -133,7 +132,7 @@ function home(){
 }
 function view(id){
  const a=pub().find(x=>x.id==id);if(!a)return '<h2>Article introuvable</h2>';
- a.n++;save('r24a',A);
+ if(!seen.has(a.id)){seen.add(a.id);a.n++;arts.doc(a.id).update({n:firebase.firestore.FieldValue.increment(1)}).catch(()=>{})}
  const link=encodeURIComponent(location.href),t=encodeURIComponent(a.t);
  const min=Math.max(1,Math.ceil(a.b.split(/\s+/).length/200));
  return `<article><p class="meta"><a href="#/">Accueil</a> › <a href="#/r/${e(a.c)}">${e(a.c)}</a></p><h1>${e(a.t)}</h1>
@@ -141,8 +140,18 @@ function view(id){
  <div class="share"><a href="https://www.facebook.com/sharer/sharer.php?u=${link}">Facebook</a><a href="https://wa.me/?text=${t}%20${link}">WhatsApp</a><a href="https://x.com/intent/post?text=${t}&url=${link}">X</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${link}">LinkedIn</a><a href="mailto:?subject=${t}&body=${link}">E-mail</a></div>
  ${ph(a)}${url(a.v)?`<p class="share"><a href="${e(a.v)}" target="_blank" rel="noopener">▶ Voir la vidéo</a></p>`:''}<div class="body">${e(a.b)}</div></article>`;
 }
-const hash=t=>String([...t].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7));
-function login(){const h=load('r24k','');return `<form class="form" id="lg" style="margin:auto;max-width:360px"><h2>Administrateur</h2><p>${h?'Entrez votre mot de passe.':'Première connexion : créez votre mot de passe (6 caractères minimum).'}</p><input type="password" id="pw" minlength="6" required aria-label="Mot de passe"><button>Se connecter</button><a href="#/">← Retour au site</a></form>`}
+function login(){return `<form class="form" id="lg" style="margin:auto;max-width:360px"><h2>Administrateur</h2><input type="email" id="em" required placeholder="E-mail" autocomplete="username"><input type="password" id="pw" required placeholder="Mot de passe" autocomplete="current-password"><button>Se connecter</button><a href="#/">← Retour au site</a></form>`}
+async function refresh(){
+ try{
+  const c=(await site.get()).data()||{};U=c.U||'';S={...S,...c.S};Object.assign(P,c.P);
+  const q=ok?arts.orderBy('d','desc').limit(100):arts.where('d','<=',Date.now()).orderBy('d','desc').limit(30);
+  A=(await q.get()).docs.map(x=>({...x.data(),id:x.id}));
+  const [,k,x]=location.hash.split('/');
+  if(k==='a'&&!A.some(a=>a.id===x)){const one=await arts.doc(x).get().catch(()=>null);if(one&&one.exists)A.push({...one.data(),id:x})}
+ }catch(err){alert('Connexion à la base impossible : '+err.message)}
+ render();
+}
+const fail=err=>alert("Échec de l'enregistrement : "+err.message);
 function admin(){
  return `<p style="margin-bottom:16px"><a class="btn" href="#/">← Retour au site</a></p><h2>Publier un article</h2><form class="form" id="ed">
  <input id="t" required placeholder="Titre"><input id="r" required placeholder="Chapeau"><textarea id="b" rows="8" required placeholder="Texte de l'article"></textarea>
@@ -166,6 +175,7 @@ function render(){
  :k==='s'?list('Résultats : '+(x||''),pub().filter(a=>(a.t+a.r+a.b).toLowerCase().includes((x||'').toLowerCase())))
  :k==='p'&&P[x]?`<article><h1>${x}</h1><div class="body">${e(P[x])}</div></article>`
  :k==='admin'?(ok?admin():login()):home();
+ if(k==='a'&&!A.some(a=>a.id===x))arts.doc(x).get().then(o=>{if(o.exists&&!A.some(a=>a.id===x)){A.push({...o.data(),id:x});render()}}).catch(()=>{});
  E=0;brand();
  $('#urg').innerHTML=U?`<div class="w"><span>URGENT</span>${e(U)}</div>`:'';
  $('nav').classList.remove('on');scrollTo(0,0);
@@ -176,30 +186,32 @@ $('#pages').innerHTML=Object.keys(P).map(p=>`<a href="#/p/${p}">${p}</a>`).join(
 $('#menu').onclick=()=>$('nav').classList.toggle('on');
 $('#loupe').onclick=()=>$('#sf').classList.toggle('on');
 document.addEventListener('submit',ev=>{
- ev.preventDefault();const id=ev.target.id;
- if(id==='lg'){const v=$('#pw').value,h=load('r24k','');if(!h){if(!save('r24k',hash(v)))return}else if(h!==hash(v))return alert('Mot de passe incorrect.');ok=true;render()}
+ ev.preventDefault();const id=ev.target.id,form=ev.target;
+ if(id==='lg')auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).then(()=>auth.signInWithEmailAndPassword($('#em').value.trim(),$('#pw').value)).catch(()=>alert('E-mail ou mot de passe incorrect, ou connexion impossible.'));
  if(id==='sf')location.hash='/s/'+$('#q').value.replace(/\//g,' ');
- if(id==='nl'){alert("Démonstration : l'inscription réelle demandera un service d'envoi d'e-mails.");ev.target.reset()}
- if(id==='uf'){U=$('#u').value.trim();save('r24u',U);render()}
- if(id==='pg'){const o=load('r24p',{});o[$('#pn').value]=P[$('#pn').value]=$('#pt').value;if(save('r24p',o))alert('Page enregistrée.')}
+ if(id==='nl')db.collection('abonnes').add({email:form.querySelector('input').value.trim()}).then(()=>{alert('Merci pour votre abonnement.');form.reset()}).catch(fail);
+ if(id==='uf')site.set({U:$('#u').value.trim()},{merge:true}).then(()=>{alert('Bandeau mis à jour.');return refresh()}).catch(fail);
+ if(id==='pg'){const n=$('#pn').value,t=$('#pt').value;site.set({P:{[n]:t}},{merge:true}).then(()=>{P[n]=t;alert('Page enregistrée.')}).catch(fail)}
  if(id==='st')shrink($('#lf').files[0],300,'image/png').then(l=>{
   const n={...S,slogan:$('#sl').value.trim(),logo:$('#lx').checked?'':l||S.logo};
   NET.forEach(k=>n[k]=$('#s'+k).value.trim());
-  if(save('r24s',n)){S=n;brand();alert('Paramètres enregistrés.')}
+  return site.set({S:n},{merge:true}).then(()=>{S=n;brand();alert('Paramètres enregistrés.')}).catch(fail);
  });
- if(id==='ed')shrink($('#f').files[0],900,'image/jpeg').then(img=>{
-  const val=i=>$('#'+i).value.trim(),old=A.find(x=>x.id===E),before=A;
-  const a={id:old?old.id:Date.now(),t:val('t'),r:val('r'),b:val('b'),c:val('c'),a:val('a')||'La Rédaction',v:val('v'),d:val('d')?+new Date(val('d')):old?old.d:Date.now(),img:img||old?.img||'',n:old?old.n:0};
-  A=old?A.map(x=>x===old?a:x):[...A,a];
-  if(save('r24a',A)){E=0;alert(old?'Article modifié.':'Article publié.');render()}else A=before;
+ if(id==='ed')shrink($('#f').files[0],720,'image/jpeg').then(img=>{
+  const val=i=>$('#'+i).value.trim(),old=A.find(x=>x.id===E),btn=$('#pb');
+  const a={t:val('t'),r:val('r'),b:val('b'),c:val('c'),a:val('a')||'La Rédaction',v:val('v'),d:val('d')?+new Date(val('d')):old?old.d:Date.now(),img:img||old?.img||''};
+  btn.disabled=true;
+  (old?arts.doc(old.id).update(a):arts.add({...a,n:0})).then(()=>{E=0;alert(old?'Article modifié.':'Article publié.');return refresh()}).catch(err=>{btn.disabled=false;fail(err)});
  });
 });
 document.addEventListener('change',ev=>{if(ev.target.id==='pn')$('#pt').value=P[ev.target.value]});
-document.addEventListener('click',ev=>{if(ev.target.dataset.out){ok=false;brand();return}
+document.addEventListener('click',ev=>{if(ev.target.dataset.out){auth.signOut();return}
 const m=ev.target.dataset.edit;if(m){const a=A.find(x=>x.id==m);E=a.id;['t','r','b','c','a','v'].forEach(k=>$('#'+k).value=a[k]);$('#d').value='';$('#pb').textContent="Enregistrer les modifications";$('#ed').scrollIntoView();return}
-const d=ev.target.dataset.del;if(d&&confirm('Supprimer cet article ?')){A=A.filter(a=>a.id!=d);save('r24a',A);render()}});
+const d=ev.target.dataset.del;if(d&&confirm('Supprimer cet article ?'))arts.doc(d).delete().then(refresh).catch(fail)});
 let taps=0,tm;$('.copy').onclick=()=>{clearTimeout(tm);tm=setTimeout(()=>taps=0,2000);if(++taps===5){taps=0;location.hash='/admin'}};
-onhashchange=render;render();
+onhashchange=render;
+$('#app').innerHTML='<p>Chargement…</p>';
+auth.onAuthStateChanged(u=>{ok=!!u;refresh()});
 </script>
 </body>
 </html>
