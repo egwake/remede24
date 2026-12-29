@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="format-detection" content="telephone=no,email=no,address=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REMÈDE24 | Informer. Éclairer. Agir.</title>
+<meta name="description" content="REMÈDE24, média congolais d'information, de communication et de production audiovisuelle.">
+<style>
+:root{--b:#0a2a5e;--y:#7cc4ff;--t:#14213d;--g:#5b667a;--l:#e3e7ef}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.6 system-ui,Roboto,Arial,sans-serif;color:var(--t);background:#fff}
+a{color:inherit;text-decoration:none}a:hover h3,a:hover h1{text-decoration:underline}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.2;color:var(--b)}
+.w{max-width:1100px;margin:auto;padding:0 16px}
+.top{background:var(--b);color:#fff;font-size:13px}.top .w{display:flex;justify-content:space-between;flex-wrap:wrap;padding-block:6px;gap:8px}
+.top a{margin-left:10px}
+header{position:sticky;top:0;background:var(--b);color:#fff;border-bottom:4px solid var(--y);z-index:5}
+header .w{display:flex;align-items:center;justify-content:space-between;padding-block:10px;gap:10px}
+.logo{font:900 26px Georgia,serif}.logo b{color:var(--y)}
+button,.btn{font:600 14px system-ui;background:var(--y);color:var(--b);border:0;border-radius:4px;padding:9px 14px;cursor:pointer}
+.ic{background:none;color:#fff;font-size:22px;padding:4px 8px}
+nav{display:none;background:var(--b)}nav.on{display:block}nav a{display:block;padding:10px 16px;border-top:1px solid #ffffff22}
+#sf{display:none;padding:0 16px 10px}#sf.on{display:flex;gap:8px}
+input,textarea,select{width:100%;font:inherit;padding:10px;border:1px solid var(--l);border-radius:4px;background:#fff;color:var(--t)}
+.urg{background:var(--y);color:var(--b);font-weight:600}.urg .w{padding-block:8px}.urg span{background:#c4121a;color:#fff;padding:2px 8px;margin-right:8px;border-radius:3px;font-size:13px}
+main{min-height:60vh;padding-block:20px 40px}
+section{margin-bottom:36px}h2{font-size:23px;border-bottom:2px solid var(--l);padding-bottom:6px;margin-bottom:16px}
+.ph{display:block;width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#0a2a5e,#2458a8);color:var(--y);display:grid;place-items:center;font:700 20px Georgia,serif;overflow:hidden;border-radius:4px}
+.ph img{width:100%;height:100%;object-fit:cover}
+.une h1{font-size:clamp(26px,5vw,40px);margin:10px 0}
+.meta{font-size:13px;color:var(--g)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:24px}
+.grid h3{font-size:19px;margin:8px 0 4px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}.tags a{border:1px solid var(--b);border-radius:20px;padding:5px 14px}
+.share{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.share a,.share button{background:var(--b);color:#fff;padding:8px 12px;border-radius:4px;font-size:14px}
+article{max-width:720px;margin:auto}article h1{font-size:clamp(27px,6vw,40px);margin:12px 0}article .body{white-space:pre-line;font-size:18px;margin-top:16px}
+.form{display:grid;gap:10px;max-width:640px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--l);padding:8px;text-align:left}
+footer{background:var(--b);color:#fff;padding:28px 0;border-top:4px solid var(--y)}footer a{display:inline-block;margin:0 14px 6px 0}footer form{display:flex;gap:8px;max-width:420px;margin:12px 0}
+@media(min-width:900px){#menu{display:none}nav{display:block}nav .w{display:flex;flex-wrap:wrap}nav a{border:0;padding:8px 12px}.une{display:grid;grid-template-columns:3fr 2fr;gap:24px;align-items:center}}
+#roles{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:6px;background:#fff}#roles a{text-align:center;border:2px solid var(--b);border-radius:4px;padding:8px 2px;font:600 14px system-ui;color:var(--b)}#roles a.on{background:var(--b);color:#fff}
+footer .dev{user-select:none;-webkit-user-select:none;pointer-events:none;border-top:1px solid #ffffff33;margin:14px 0;padding-top:14px;font-size:14px;overflow-wrap:anywhere}footer .btn{margin:0}
+body{background:#f7f8fb}
+header{box-shadow:0 4px 18px #0a2a5e40;border-bottom-width:3px}.logo{letter-spacing:.5px}
+h1,h2{letter-spacing:-.3px}h2{border:0;display:flex;align-items:center;gap:10px;padding:0}h2::before{content:"";width:5px;height:1em;background:var(--y);border-radius:3px;flex:none}
+.grid>a,.une{background:#fff;border-radius:14px;box-shadow:0 2px 16px #0a2a5e14;padding:12px}.une{display:block}.ph{border-radius:10px}.grid h3{margin-top:12px}
+.tags a{background:#fff;border-color:var(--l);font-weight:600;color:var(--b)}
+button,.btn{border-radius:8px}input,textarea,select{border-radius:8px}
+#bar{background:var(--y);color:var(--b);display:flex;justify-content:center;gap:18px;font:600 14px system-ui}#bar a{padding:8px 0;text-decoration:underline}#bar:empty{display:none}
+footer{text-align:center;padding:44px 0 24px}footer .logo{font-size:34px}
+footer h4{color:var(--y);font:700 22px Georgia,serif;margin:30px 0 12px;text-transform:uppercase}
+.cats a{display:block;margin:0;padding:5px;text-transform:uppercase;letter-spacing:1.5px;font-size:15px}
+.soc{display:flex;justify-content:center;gap:14px}.soc a{margin:0;width:46px;height:46px;border-radius:50%;border:1px solid #ffffff55;display:grid;place-items:center}.soc svg{width:22px;height:22px;fill:currentColor}
+footer form{margin:28px auto 18px}.pages a{font-size:13px;opacity:.85}footer .copy{margin:14px 0}footer .adm{font-size:12px;opacity:.6;margin:0;text-decoration:underline}
+@media(min-width:900px){.une{display:grid}}
+.soc{flex-wrap:wrap;gap:10px}.soc a{width:44px;height:44px;border:0;opacity:1;color:#fff}
+.soc a[aria-label=Facebook]{background:#1877f2}.soc a[aria-label=Instagram]{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)}.soc a[aria-label=X]{background:#000}.soc a[aria-label=YouTube]{background:#f00}.soc a[aria-label=TikTok]{background:#000;box-shadow:-2px 0 #25f4ee,2px 0 #fe2c55}.soc a[aria-label=WhatsApp]{background:#25d366}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<header>
+<div class="w"><button class="ic" id="menu" aria-label="Menu">☰</button><a class="logo" href="#/">REMÈDE<b>24</b></a><span><button class="ic" id="loupe" aria-label="Rechercher">⌕</button> <a class="btn" href="#/r/Le Direct">● Direct</a></span></div>
+<form id="sf" class="w"><input id="q" placeholder="Rechercher un article" aria-label="Rechercher"><button>Chercher</button></form>
+<nav><div class="w" id="nav"></div></nav>
+</header>
+<div class="urg" id="urg"></div>
+<main class="w" id="app"></main>
+<footer><div class="w">
+<p class="logo">REMÈDE<b>24</b></p><p id="slogan"></p>
+<h4>Catégories</h4><div class="cats" id="cats"></div>
+<h4>Suivez-nous</h4><div class="soc" id="soc"></div>
+<form id="nl"><input type="email" required placeholder="Votre e-mail" aria-label="E-mail"><button>S'abonner</button></form>
+<div class="pages" id="pages"></div>
+<div class="dev">Dev : Josué EGWAKE<br>Contact : WhatsApp +243818589512<br>Adresse : Kinshasa-RDC<br>E-mail : josueegwake081@gmail.com</div>
+<p class="copy">© REMÈDE24 - <span id="yr"></span></p>
+
+</div></footer>
+<script>
+const R=['Politique','Économie','Société','Sports','Culture','Technologie','Sécurité','Afrique'];
+const TV=['REMÈDE24 TV','Remède24 Flash','Grands Reportages','Décryptage','Le Direct'];
+const P={'Qui sommes-nous ?':"REMÈDE24 est une plateforme médiatique numérique congolaise qui ambitionne de devenir un média moderne, indépendant dans son traitement journalistique, dynamique et accessible à tous.",
+'Vision et mission':"Offrir une information fiable au service des citoyens. Informer. Éclairer. Agir.",
+'Équipe rédactionnelle':"Ajoutez ici les noms, fonctions et photos de la rédaction.",
+'Journalistes et correspondants':"Ajoutez ici vos journalistes et correspondants.",
+'Nos prestations':"Communication institutionnelle\nProduction audiovisuelle\nCouverture d'événements\nReportages et films d'entreprise",
+'Contacts':"Ajoutez ici votre adresse, votre téléphone et votre e-mail.",
+'Mentions légales':"Ajoutez ici l'éditeur, le directeur de publication et l'hébergeur.",
+'Politique éditoriale et déontologie':"Vérification des faits, pluralité des sources, droit de réponse et correction des erreurs.",
+'Partenariats et publicité':"Contactez-nous pour vos annonces et partenariats."};
+
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){alert("Enregistrement impossible sur ce navigateur (espace plein ou bloqué).");return false}}
+const demo=[...R,...TV].map((c,i)=>({id:i+1,t:`${c} : titre de votre article de démonstration`,c,r:`Chapeau d'exemple pour la rubrique ${c}. Remplacez ce texte depuis l'espace administrateur.`,b:"Ceci est un article de démonstration.\n\nLe texte complet de votre journaliste s'affichera ici.",a:'La Rédaction',d:Date.now()-i*36e5,img:'',v:'',n:0}));
+let A=load('r24a',demo),U=load('r24u',"Bienvenue sur REMÈDE24 : remplacez ce message par votre information urgente.");
+
+let ok=false;
+let S=load('r24s',{logo:'',slogan:'Informer. Éclairer. Agir.',Facebook:'https://facebook.com',X:'https://x.com',YouTube:'https://youtube.com',WhatsApp:'https://whatsapp.com'}),E=0;
+S={Instagram:'https://instagram.com',TikTok:'https://tiktok.com',...S};
+Object.assign(P,load('r24p',{}));
+const NET=['Facebook','Instagram','X','YouTube','TikTok','WhatsApp'];
+const ICO={TikTok:'<path d="M14 2h3c.3 2.6 2 4.300 4.500 4.600v3.200c-1.700 0-3.200-.5-4.500-1.400v7a6.500 6.500 0 11-6.500-6.500h1v3.300a3.200 3.200 0 102.5 3.200z"/>',Facebook:'<path d="M14 22v-8h3l.5-4H14V8c0-1 .5-2 2-2h2V2.500L15 2c-3 0-5 2-5 5v3H7v4h3v8z"/>',
+Instagram:'<path fill-rule="evenodd" d="M7 2h10a5 5 0 015 5v10a5 5 0 01-5 5H7a5 5 0 01-5-5V7a5 5 0 015-5zm0 2a3 3 0 00-3 3v10a3 3 0 003 3h10a3 3 0 003-3V7a3 3 0 00-3-3zm5 3a5 5 0 110 10 5 5 0 010-10zm0 2a3 3 0 100 6 3 3 0 000-6zm5.3-3.500a1.2 1.2 0 110 2.400 1.2 1.2 0 010-2.400z"/>',
+X:'<path d="M3 3h5l4.500 6L18 3h3l-7 8 7.500 10h-5l-5-6.700L5.500 21h-3l7.500-8.700z"/>',
+YouTube:'<path fill-rule="evenodd" d="M5 5h14a3.500 3.500 0 013.500 3.500v7A3.500 3.500 0 0119 19H5a3.500 3.500 0 01-3.500-3.500v-7A3.500 3.500 0 015 5zm5 4v6l5.500-3z"/>',
+WhatsApp:'<path d="M12 2a10 10 0 00-8.600 15L2 22l5.200-1.400A10 10 0 1012 2zm0 2a8 8 0 11-4.200 14.800l-.4-.2-2.6.7.7-2.500-.3-.4A8 8 0 0112 4zM9 7.500c-.6 0-1.500.9-1.500 2.200 0 2.800 4 6.800 7 6.800 1.200 0 2.100-1 2.100-1.800l-2.600-1.300-1 1.200c-1.500-.5-2.800-1.800-3.500-3.200l1-1.100-1-2.700z"/>'};
+const $=s=>document.querySelector(s);
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const url=u=>/^https:\/\//.test(u)?u:'';
+const date=d=>new Date(d).toLocaleString('fr-FR',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const pub=()=>A.filter(a=>a.d<=Date.now()).sort((a,b)=>b.d-a.d);
+const ph=a=>`<span class="ph">${a.img?`<img src="${e(a.img)}" alt="">`:'REMÈDE24'}</span>`;
+const card=a=>`<a href="#/a/${a.id}">${ph(a)}<h3>${e(a.t)}</h3><p>${e(a.r)}</p><p class="meta">${e(a.c)}, ${date(a.d)}</p></a>`;
+const list=(t,l)=>`<section><h2>${e(t)}</h2><div class="grid">${l.map(card).join('')||'<p>Aucun article pour le moment.</p>'}</div></section>`;
+const tags=l=>`<div class="tags">${l.map(c=>`<a href="#/r/${c}">${c}</a>`).join('')}</div>`;
+
+function shrink(f,max,type){return new Promise((ok,ko)=>{if(!f)return ok('');const im=new Image();im.onload=()=>{const k=Math.min(1,max/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL(type,.75))};im.onerror=()=>{alert("Cette image n'a pas pu être lue.");ko()};im.src=URL.createObjectURL(f)})}
+function brand(){
+ const l=S.logo?`<img src="${e(S.logo)}" alt="REMÈDE24" style="height:44px;display:block">`:'REMÈDE<b>24</b>';
+ document.querySelectorAll('.logo').forEach(x=>x.innerHTML=l);
+ $('#slogan').textContent=S.slogan;
+ $('#yr').textContent=new Date().getFullYear();
+ $('#bar').innerHTML=ok?'<a href="#/admin">Espace administrateur</a><a href="#/" data-out="1">Déconnexion</a>':'';
+ $('#soc').innerHTML=NET.filter(n=>url(S[n])).map(n=>`<a href="${e(S[n])}" aria-label="${n}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24">${ICO[n]}</svg></a>`).join('');
+}
+function home(){
+ const l=pub(),u=l[0];
+ return (u?`<section><a class="une" href="#/a/${u.id}">${ph(u)}<div><h1>${e(u.t)}</h1><p>${e(u.r)}</p><p class="meta">${e(u.c)}, ${date(u.d)}</p></div></a></section>`:'')
+ +list('Dernières actualités',l.slice(1,7))
+ +`<section><h2>Les grandes rubriques</h2>${tags(R)}</section>`
+ +TV.slice(0,4).map(c=>list(c,l.filter(a=>a.c===c).slice(0,3))).join('');
+}
+function view(id){
+ const a=pub().find(x=>x.id==id);if(!a)return '<h2>Article introuvable</h2>';
+ a.n++;save('r24a',A);
+ const link=encodeURIComponent(location.href),t=encodeURIComponent(a.t);
+ const min=Math.max(1,Math.ceil(a.b.split(/\s+/).length/200));
+ return `<article><p class="meta"><a href="#/">Accueil</a> › <a href="#/r/${e(a.c)}">${e(a.c)}</a></p><h1>${e(a.t)}</h1>
+ <p class="meta">Par ${e(a.a)}, ${date(a.d)}<br>${a.n} vue(s), ${min} min de lecture</p>
+ <div class="share"><a href="https://www.facebook.com/sharer/sharer.php?u=${link}">Facebook</a><a href="https://wa.me/?text=${t}%20${link}">WhatsApp</a><a href="https://x.com/intent/post?text=${t}&url=${link}">X</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${link}">LinkedIn</a><a href="mailto:?subject=${t}&body=${link}">E-mail</a></div>
+ ${ph(a)}${url(a.v)?`<p class="share"><a href="${e(a.v)}" target="_blank" rel="noopener">▶ Voir la vidéo</a></p>`:''}<div class="body">${e(a.b)}</div></article>`;
+}
+const hash=t=>String([...t].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7));
+function login(){const h=load('r24k','');return `<form class="form" id="lg" style="margin:auto;max-width:360px"><h2>Administrateur</h2><p>${h?'Entrez votre mot de passe.':'Première connexion : créez votre mot de passe (6 caractères minimum).'}</p><input type="password" id="pw" minlength="6" required aria-label="Mot de passe"><button>Se connecter</button><a href="#/">← Retour au site</a></form>`}
+function admin(){
+ return `<p style="margin-bottom:16px"><a class="btn" href="#/">← Retour au site</a></p><h2>Publier un article</h2><form class="form" id="ed">
+ <input id="t" required placeholder="Titre"><input id="r" required placeholder="Chapeau"><textarea id="b" rows="8" required placeholder="Texte de l'article"></textarea>
+ <select id="c" aria-label="Rubrique">${[...R,...TV].map(c=>`<option>${c}</option>`).join('')}</select>
+ <input id="a" placeholder="Signature du journaliste">
+ <label>Photo <input type="file" id="f" accept="image/*"></label>
+ <input id="v" type="url" placeholder="Lien vidéo (https://…)">
+ <label>Programmer (facultatif) <input type="datetime-local" id="d"></label><button id="pb">Publier l'article</button></form>
+ <h2 style="margin-top:28px">Logo, paramètres et réseaux</h2><form class="form" id="st">
+ <label>Logo <input type="file" id="lf" accept="image/*"></label><label><input type="checkbox" id="lx" style="width:auto"> Retirer le logo</label>
+ <label>Slogan <input id="sl" value="${e(S.slogan)}"></label>
+ ${NET.map(n=>`<label>${n} <input type="url" id="s${n}" value="${e(S[n])}"></label>`).join('')}<button>Enregistrer les paramètres</button></form>
+ <h2 style="margin-top:28px">Pages du site</h2><form class="form" id="pg"><select id="pn" aria-label="Page">${Object.keys(P).map(n=>`<option>${n}</option>`).join('')}</select><textarea id="pt" rows="6" aria-label="Texte de la page">${e(Object.values(P)[0])}</textarea><button>Enregistrer la page</button></form>
+ <h2 style="margin-top:28px">Bandeau urgent</h2><form class="form" id="uf"><input id="u" value="${e(U)}" placeholder="Laisser vide pour masquer"><button>Mettre à jour le bandeau</button></form>
+ <h2 style="margin-top:28px">Articles et statistiques</h2><table><tr><th>Titre</th><th>Vues</th><th></th></tr>${A.slice().sort((a,b)=>b.d-a.d).map(a=>`<tr><td>${e(a.t)}${a.d>Date.now()?' (programmé)':''}</td><td>${a.n}</td><td><button data-edit="${a.id}">Modifier</button> <button data-del="${a.id}">Supprimer</button></td></tr>`).join('')}</table>`;
+}
+function render(){
+ const [,k,x]=decodeURIComponent(location.hash).split('/');
+ $('#app').innerHTML=k==='a'?view(x)
+ :k==='r'?list(x,pub().filter(a=>a.c===x))
+ :k==='s'?list('Résultats : '+(x||''),pub().filter(a=>(a.t+a.r+a.b).toLowerCase().includes((x||'').toLowerCase())))
+ :k==='p'&&P[x]?`<article><h1>${x}</h1><div class="body">${e(P[x])}</div></article>`
+ :k==='admin'?(ok?admin():login()):home();
+ E=0;brand();
+ $('#urg').innerHTML=U?`<div class="w"><span>URGENT</span>${e(U)}</div>`:'';
+ $('nav').classList.remove('on');scrollTo(0,0);
+}
+$('#nav').innerHTML=['<a href="#/">Accueil</a>',...[...R,...TV.slice(0,4)].map(c=>`<a href="#/r/${c}">${c}</a>`),'<a href="#/p/Nos prestations">Prestations</a>'].join('');
+$('#cats').innerHTML=R.map(c=>`<a href="#/r/${c}">${c}</a>`).join('');
+$('#pages').innerHTML=Object.keys(P).map(p=>`<a href="#/p/${p}">${p}</a>`).join('')+'';
+$('#menu').onclick=()=>$('nav').classList.toggle('on');
+$('#loupe').onclick=()=>$('#sf').classList.toggle('on');
+document.addEventListener('submit',ev=>{
+ ev.preventDefault();const id=ev.target.id;
+ if(id==='lg'){const v=$('#pw').value,h=load('r24k','');if(!h){if(!save('r24k',hash(v)))return}else if(h!==hash(v))return alert('Mot de passe incorrect.');ok=true;render()}
+ if(id==='sf')location.hash='/s/'+$('#q').value.replace(/\//g,' ');
+ if(id==='nl'){alert("Démonstration : l'inscription réelle demandera un service d'envoi d'e-mails.");ev.target.reset()}
+ if(id==='uf'){U=$('#u').value.trim();save('r24u',U);render()}
+ if(id==='pg'){const o=load('r24p',{});o[$('#pn').value]=P[$('#pn').value]=$('#pt').value;if(save('r24p',o))alert('Page enregistrée.')}
+ if(id==='st')shrink($('#lf').files[0],300,'image/png').then(l=>{
+  const n={...S,slogan:$('#sl').value.trim(),logo:$('#lx').checked?'':l||S.logo};
+  NET.forEach(k=>n[k]=$('#s'+k).value.trim());
+  if(save('r24s',n)){S=n;brand();alert('Paramètres enregistrés.')}
+ });
+ if(id==='ed')shrink($('#f').files[0],900,'image/jpeg').then(img=>{
+  const val=i=>$('#'+i).value.trim(),old=A.find(x=>x.id===E),before=A;
+  const a={id:old?old.id:Date.now(),t:val('t'),r:val('r'),b:val('b'),c:val('c'),a:val('a')||'La Rédaction',v:val('v'),d:val('d')?+new Date(val('d')):old?old.d:Date.now(),img:img||old?.img||'',n:old?old.n:0};
+  A=old?A.map(x=>x===old?a:x):[...A,a];
+  if(save('r24a',A)){E=0;alert(old?'Article modifié.':'Article publié.');render()}else A=before;
+ });
+});
+document.addEventListener('change',ev=>{if(ev.target.id==='pn')$('#pt').value=P[ev.target.value]});
+document.addEventListener('click',ev=>{if(ev.target.dataset.out){ok=false;brand();return}
+const m=ev.target.dataset.edit;if(m){const a=A.find(x=>x.id==m);E=a.id;['t','r','b','c','a','v'].forEach(k=>$('#'+k).value=a[k]);$('#d').value='';$('#pb').textContent="Enregistrer les modifications";$('#ed').scrollIntoView();return}
+const d=ev.target.dataset.del;if(d&&confirm('Supprimer cet article ?')){A=A.filter(a=>a.id!=d);save('r24a',A);render()}});
+let taps=0,tm;$('.copy').onclick=()=>{clearTimeout(tm);tm=setTimeout(()=>taps=0,2000);if(++taps===5){taps=0;location.hash='/admin'}};
+onhashchange=render;render();
+</script>
+</body>
+</html>
