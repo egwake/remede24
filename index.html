@@ -448,7 +448,9 @@ let loginOpen=false;
 $('#lockbtn').onclick=()=>{loginOpen=true;location.hash='/admin';render()};
 onhashchange=render;
 $('#app').innerHTML='<p>Chargement…</p>';
-auth.onAuthStateChanged(u=>{ok=!!u;refresh()});
+// Seul le compte administrateur garde la session ; tout autre compte connecté est déconnecté aussitôt
+const ADMIN_UID='FKKdWy2omFQG12LOVSMWoWFRkEd2';
+auth.onAuthStateChanged(u=>{if(u&&u.uid!==ADMIN_UID){auth.signOut();return}ok=!!u;refresh()});
 </script>
 </body>
 </html>
