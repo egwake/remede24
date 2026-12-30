@@ -46,6 +46,7 @@ const server = http.createServer(async (req, res) => {
       const target = `${SITE}/#/a/${id}`;
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} | REMÈDE24</title>
 <meta name="description" content="${esc(desc)}">
 <meta property="og:type" content="article">
@@ -55,9 +56,8 @@ const server = http.createServer(async (req, res) => {
 <meta property="og:image" content="${esc(img)}">
 <meta property="og:url" content="${esc(`${base}/a/${id}`)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="refresh" content="0;url=${esc(target)}">
-</head><body><a href="${esc(target)}">Lire l'article sur REMÈDE24</a>
-<script>location.replace(${JSON.stringify(target)});</script></body></html>`);
+<style>body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f7f8fb;color:#14213d}main{max-width:640px;margin:0 auto;background:#fff;min-height:100vh}header{background:#0a2a5e;color:#fff;padding:14px 16px;font:700 20px Georgia,serif}header span{color:#f5c400}img{display:block;width:100%;height:auto}.c{padding:16px}h1{font:600 24px Georgia,serif;margin:0 0 10px}p{font-size:16px;line-height:1.5;margin:0 0 18px}a.b{display:inline-block;background:#1e6fd9;color:#fff;text-decoration:none;padding:12px 18px;border-radius:6px;font-weight:600}</style>
+</head><body><main><header>REMÈDE<span>24</span></header><img src="${esc(img)}" alt="${esc(title)}"><div class="c"><h1>${esc(title)}</h1><p>${esc(desc)}</p><a class="b" href="${esc(target)}">Lire l'article</a></div></main></body></html>`);
     }
 
     // Photo de l'article, renvoyée comme vraie image (WhatsApp et Facebook en ont besoin)
