@@ -28,6 +28,23 @@ async function firstPhoto(id) {
   return null;
 }
 
+// Image de l'article, mise en cache une heure pour répondre vite aux robots (WhatsApp, Facebook)
+const imgCache = new Map();
+async function articleImage(id) {
+  const hit = imgCache.get(id);
+  if (hit && Date.now() - hit.t < 3600000) return hit;
+  let data = await firstPhoto(id);
+  if (!data) {
+    const art = await getDoc(`articles/${id}`);
+    data = art && art.fields && art.fields.thumb ? art.fields.thumb.stringValue : null;
+  }
+  const mm = data && data.match(/^data:(image\/[a-z+]+);base64,([A-Za-z0-9+/=\s]+)$/);
+  if (!mm) return null;
+  const out = { type: mm[1], buf: Buffer.from(mm[2].replace(/\s/g, ''), 'base64'), t: Date.now() };
+  imgCache.set(id, out);
+  return out;
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x');
@@ -63,16 +80,17 @@ const server = http.createServer(async (req, res) => {
     // Photo de l'article, renvoyée comme vraie image (WhatsApp et Facebook en ont besoin)
     m = u.pathname.match(/^\/img\/([A-Za-z0-9]+)\/?$/);
     if (m) {
-      // Photo complète d'abord ; à défaut, la vignette enregistrée avec l'article
-      let data = await firstPhoto(m[1]);
-      if (!data) {
-        const art = await getDoc(`articles/${m[1]}`);
-        data = art && art.fields && art.fields.thumb ? art.fields.thumb.stringValue : null;
+      let img = null;
+      try { img = await articleImage(m[1]); } catch (e) { img = null; }
+      if (img) {
+        res.writeHead(200, { 'Content-Type': img.type, 'Content-Length': img.buf.length, 'Cache-Control': 'public, max-age=3600' });
+        return res.end(img.buf);
       }
-      const mm = data && data.match(/^data:(image\/[a-z+]+);base64,(.*)$/);
-      if (!mm) { res.writeHead(302, { Location: `${SITE}/icon-512.png` }); return res.end(); }
-      res.writeHead(200, { 'Content-Type': mm[1], 'Cache-Control': 'public, max-age=86400' });
-      return res.end(Buffer.from(mm[2], 'base64'));
+      // Pas de photo : le logo du site est renvoyé directement, sans redirection
+      const logo = await fetch(`${SITE}/icon-512.png`).then(r => r.arrayBuffer()).catch(() => null);
+      if (logo) { res.writeHead(200, { 'Content-Type': 'image/png', 'Content-Length': logo.byteLength }); return res.end(Buffer.from(logo)); }
+      res.writeHead(404);
+      return res.end();
     }
 
     res.writeHead(302, { Location: SITE });
