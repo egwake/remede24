@@ -23,6 +23,25 @@ header .w{display:flex;align-items:center;justify-content:space-between;padding-
 header .lname{font-size:19px}
 .flogo{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 8px;color:#fff}
 .flogo .lmark{height:72px;width:72px}.flogo .lname{font:900 34px Georgia,serif;color:#fff}
+nav{background:color-mix(in srgb,var(--b) 70%,#000)}
+.ltxt{display:flex;flex-direction:column;min-width:0;text-align:left;color:#fff}
+.lslog{font:500 11px system-ui;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hinfo{display:none;text-align:right;font:500 12px/1.35 system-ui;color:#fff;white-space:nowrap}
+@media(min-width:900px){.hinfo{display:block}}
+.lock{background:none;color:#fff;padding:2px 6px;opacity:.8;border-radius:4px;margin-left:6px;vertical-align:middle;line-height:0}
+.topgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:28px}
+.hero{display:block;position:relative;border-radius:14px;overflow:hidden;background:#0b1d3f;box-shadow:0 2px 16px #0a2a5e26}
+.hero .ph{aspect-ratio:16/10;border-radius:0}
+.hcap{position:absolute;left:0;right:0;bottom:0;padding:14px 16px;background:rgba(8,26,62,.8)}
+.hcap h1{color:#fff;font-size:clamp(20px,4.6vw,30px);margin:8px 0 4px}
+.hcap p{color:#e6edf8;font-size:14px}
+.badge{display:inline-block;background:var(--y);color:var(--b);font:600 12px system-ui;padding:3px 10px;border-radius:4px}
+.side{display:grid;gap:12px;align-content:start;min-width:0}
+.side a{display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr);gap:10px;align-items:center;background:#fff;border-radius:12px;padding:8px;box-shadow:0 2px 14px #0a2a5e14}
+.side .ph{aspect-ratio:4/3;border-radius:8px;font-size:12px}
+.side h3{font-size:15px;margin:0 0 2px}
+.more{margin-left:auto;font:500 14px system-ui;color:var(--b)}
+@media(min-width:900px){.topgrid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.hero .ph{aspect-ratio:16/9}.hcap h1{font-size:30px}}
 button,.btn{font:600 14px system-ui;background:var(--y);color:var(--b);border:0;border-radius:4px;padding:9px 14px;cursor:pointer}
 .ic{background:none;color:#fff;font-size:22px;padding:4px 8px}
 nav{display:none;background:var(--b)}nav.on{display:block}nav a{display:block;padding:10px 16px;border-top:1px solid #ffffff22}
@@ -82,7 +101,7 @@ body.dark input,body.dark textarea,body.dark select{background:#16213a;color:#e6
 <body>
 <div id="bar"></div>
 <header>
-<div class="w"><button class="ic" id="menu" aria-label="Menu">☰</button><a class="logo" href="#/">REMÈDE<b>24</b></a><span><button class="ic" id="loupe" aria-label="Rechercher">⌕</button> <a class="btn" href="#/r/Le Direct">● Direct</a></span></div>
+<div class="w"><button class="ic" id="menu" aria-label="Menu">☰</button><a class="logo" href="#/"></a><div class="hinfo" id="hinfo"></div><span><button class="ic" id="loupe" aria-label="Rechercher">⌕</button> <a class="btn" href="#/r/Le Direct">● Direct</a></span></div>
 <form id="sf" class="w"><input id="q" placeholder="Rechercher un article" aria-label="Rechercher"><button>Chercher</button></form>
 <nav><div class="w" id="nav"></div></nav>
 </header>
@@ -95,7 +114,7 @@ body.dark input,body.dark textarea,body.dark select{background:#16213a;color:#e6
 <form id="nl"><input type="email" required placeholder="Votre e-mail" aria-label="E-mail"><button>S'abonner</button></form>
 <div class="pages" id="pages"></div>
 <div class="dev">Dev : Josué EGWAKE<br>Contact : WhatsApp +243818589512<br>Adresse : Kinshasa-RDC<br>E-mail : josueegwake081@gmail.com</div>
-<p class="copy">© REMÈDE24 - <span id="yr"></span></p>
+<p class="copy"><span id="copytxt"></span><button class="lock" id="lockbtn" type="button" aria-label="Espace administrateur"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button></p>
 
 </div></footer>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -173,21 +192,23 @@ function applyTheme(){
 function brand(){
  const mark=S.logo?`<img class="lmark" src="${e(S.logo)}" alt="">`:'';
  const name=`<span class="lname">${e(S.nom||'REMÈDE24')}</span>`;
- document.querySelectorAll('.logo').forEach(x=>x.innerHTML=mark+name);
+ document.querySelectorAll('.logo').forEach(x=>x.innerHTML=mark+`<span class="ltxt">${name}<span class="lslog">${e(S.slogan)}</span></span>`);
  $('#flogo').innerHTML=mark+name;
  applyTheme();
  $('#slogan').textContent=S.slogan;
- $('#yr').textContent=new Date().getFullYear();
+ $('#copytxt').textContent=S.copy||`© ${S.nom||'REMÈDE24'} - ${new Date().getFullYear()}`;
+ $('#hinfo').innerHTML=`${e(S.ville||'')}<br>${new Date().toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}`;
  $('#bar').innerHTML='';
  $('#soc').innerHTML=NET.filter(n=>url(S[n])).map(n=>`<a href="${e(S[n])}" aria-label="${n}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24">${ICO[n]}</svg></a>`).join('');
 }
 function home(){
- const l=pub(),u=l[0];
- return (u?`<section><a class="une" href="#/a/${u.id}">${ph(u)}<div><h1>${e(u.t)}</h1><p>${e(u.r)}</p><p class="meta">${e(u.c)}, ${date(u.d)}</p></div></a></section>`:'')
- +list('Dernières actualités',l.slice(1,7))
+ const l=pub(),u=l[0],side=l.slice(1,4),rest=l.slice(4);
+ return (u?`<section class="topgrid"><a class="hero" href="#/a/${u.id}">${ph(u)}<div class="hcap"><span class="badge">À la une</span><h1>${e(u.t)}</h1><p>${e(u.r)}</p></div></a><div class="side">${side.map(a=>`<a href="#/a/${a.id}">${ph(a)}<div><h3>${e(a.t)}</h3><p class="meta">${e(a.c)}, ${date(a.d)}</p></div></a>`).join('')}</div></section>`:'<p>Aucun article pour le moment.</p>')
+ +(rest.length?secList('Actualités récentes',rest.slice(0,6),'#/tout'):'')
  +`<section><h2>Les grandes rubriques</h2>${tags(R)}</section>`
  +TV.slice(0,4).map(c=>list(c,l.filter(a=>a.c===c).slice(0,3))).join('');
 }
+function secList(t,items,link){return `<section><h2>${e(t)}<a class="more" href="${link}">Voir toutes →</a></h2><div class="grid">${items.map(card).join('')}</div></section>`}
 function view(id){
  const a=pub().find(x=>x.id==id);if(!a)return '<h2>Article introuvable</h2>';
  if(!seen.has(a.id)){seen.add(a.id);a.n++;arts.doc(a.id).update({n:firebase.firestore.FieldValue.increment(1)}).catch(()=>{})}
@@ -223,6 +244,8 @@ function admin(){
  <h2 style="margin-top:28px">Logo, paramètres et réseaux</h2><form class="form" id="st">
  <label>Logo (JPG ou PNG) <input type="file" id="lf" accept="image/png,image/jpeg,image/webp"></label><label><input type="checkbox" id="lx" style="width:auto"> Retirer le logo</label>
  <label>Nom du site <input id="snom" value="${e(S.nom||'REMÈDE24')}"></label>
+ <label>Ville affichée en haut (ex. Kinshasa, RDC) <input id="sville" value="${e(S.ville||'')}"></label>
+ <label>Texte du bas de page (copyright) <input id="scopy" value="${e(S.copy||'')}" placeholder="Laisser vide : © nom - année"></label>
  <label>Slogan <input id="sl" value="${e(S.slogan)}"></label>
  ${NET.map(n=>`<label>${n} <input type="url" id="s${n}" value="${e(S[n])}"></label>`).join('')}<button>Enregistrer les paramètres</button></form>
  <h2 style="margin-top:28px">Apparence du site</h2><form class="form" id="ap">
@@ -246,6 +269,7 @@ function admin(){
 function render(){
  const [,k,x]=decodeURIComponent(location.hash).split('/');
  $('#app').innerHTML=k==='a'?view(x)
+ :k==='tout'?list('Toutes les actualités',pub())
  :k==='r'?list(x,pub().filter(a=>a.c===x))
  :k==='s'?list('Résultats : '+(x||''),pub().filter(a=>(a.t+a.r+a.b).toLowerCase().includes((x||'').toLowerCase())))
  :k==='p'&&P[x]?`<article><h1>${x}</h1><div class="body">${e(P[x])}</div></article>`
@@ -288,7 +312,7 @@ document.addEventListener('submit',ev=>{
  if(id==='st'){const f=$('#lf').files[0];
   (f?roundLogo(f,256).then(toData):Promise.resolve(null))
   .then(logoUrl=>{
-   const n={...S,nom:$('#snom').value.trim()||'REMÈDE24',slogan:$('#sl').value.trim(),logo:$('#lx').checked?'':(logoUrl||S.logo)};
+   const n={...S,nom:$('#snom').value.trim()||'REMÈDE24',ville:$('#sville').value.trim(),copy:$('#scopy').value.trim(),slogan:$('#sl').value.trim(),logo:$('#lx').checked?'':(logoUrl||S.logo)};
    NET.forEach(k=>n[k]=$('#s'+k).value.trim());
    return site.set({S:n},{merge:true}).then(()=>{S=n;brand();alert('Paramètres enregistrés.')});
   })
@@ -317,11 +341,9 @@ document.addEventListener('change',ev=>{if(ev.target.id==='pn')$('#pt').value=P[
 document.addEventListener('click',ev=>{if(ev.target.dataset.out){loginOpen=false;location.hash='/';auth.signOut();return}
 const m=ev.target.dataset.edit;if(m){const a=A.find(x=>x.id==m);E=a.id;['t','r','b','c','a','v'].forEach(k=>$('#'+k).value=a[k]);$('#d').value='';$('#pb').textContent="Enregistrer les modifications";$('#ed').scrollIntoView();return}
 const d=ev.target.dataset.del;if(d&&confirm('Supprimer cet article ?'))arts.doc(d).delete().then(()=>photos.doc(d).delete().catch(()=>{})).then(refresh).catch(fail)});
-// Accès administrateur discret : appui long (3 secondes) sur le logo du pied de page.
-// Sans cet appui, l'adresse /admin affiche simplement l'accueil.
-let loginOpen=false,hold;
-document.addEventListener('pointerdown',ev=>{if(ev.target.closest&&ev.target.closest('#flogo'))hold=setTimeout(()=>{loginOpen=true;location.hash='/admin';render()},3000)});
-['pointerup','pointerleave','pointercancel'].forEach(t=>document.addEventListener(t,()=>clearTimeout(hold)));
+// Accès administrateur : le cadenas du bas de page. Sans lui, l'adresse /admin affiche simplement l'accueil.
+let loginOpen=false;
+$('#lockbtn').onclick=()=>{loginOpen=true;location.hash='/admin';render()};
 onhashchange=render;
 $('#app').innerHTML='<p>Chargement…</p>';
 auth.onAuthStateChanged(u=>{ok=!!u;refresh()});
