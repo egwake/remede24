@@ -94,7 +94,7 @@ const P={'Qui sommes-nous ?':"REMÈDE24 est une plateforme médiatique numériqu
 'Partenariats et publicité':"Contactez-nous pour vos annonces et partenariats."};
 
 firebase.initializeApp({apiKey:"AIzaSyC5d3oEhRDJ3ce7EwvuhAxBXdMgZh1SLBI",authDomain:"remede24.firebaseapp.com",projectId:"remede24",storageBucket:"remede24.firebasestorage.app",messagingSenderId:"1074965334030",appId:"1:1074965334030:web:b87b0b48234ef5ef33145f"});
-const auth=firebase.auth(),db=firebase.firestore(),arts=db.collection('articles'),site=db.doc('config/site'),seen=new Set();
+const auth=firebase.auth(),db=firebase.firestore(),arts=db.collection('articles'),photos=db.collection('photos'),site=db.doc('config/site'),seen=new Set();
 let A=[],U='';
 let ok=false;
 let S={logo:'',slogan:'Informer. Éclairer. Agir.',Facebook:'https://facebook.com',Instagram:'https://instagram.com',X:'https://x.com',YouTube:'https://youtube.com',TikTok:'https://tiktok.com',WhatsApp:'https://whatsapp.com'},E=0;
@@ -109,12 +109,25 @@ const e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const url=u=>/^https:\/\//.test(u)?u:'';
 const date=d=>new Date(d).toLocaleString('fr-FR',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const pub=()=>A.filter(a=>a.d<=Date.now()).sort((a,b)=>b.d-a.d);
-const ph=a=>`<span class="ph">${a.img?`<img src="${e(a.img)}" alt="">`:'REMÈDE24'}</span>`;
+const ph=a=>{const src=a.thumb||a.img;return `<span class="ph">${src?`<img src="${e(src)}" alt="" loading="lazy" decoding="async">`:'REMÈDE24'}</span>`};
 const card=a=>`<a href="#/a/${a.id}">${ph(a)}<h3>${e(a.t)}</h3><p>${e(a.r)}</p><p class="meta">${e(a.c)}, ${date(a.d)}</p></a>`;
 const list=(t,l)=>`<section><h2>${e(t)}</h2><div class="grid">${l.map(card).join('')||'<p>Aucun article pour le moment.</p>'}</div></section>`;
 const tags=l=>`<div class="tags">${l.map(c=>`<a href="#/r/${c}">${c}</a>`).join('')}</div>`;
 
-function shrink(f,max,type){return new Promise((ok,ko)=>{if(!f)return ok('');const im=new Image();im.onload=()=>{const k=Math.min(1,max/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL(type,.6))};im.onerror=()=>{alert("Cette image n'a pas pu être lue.");ko()};im.src=URL.createObjectURL(f)})}
+// Réduit une image dans le navigateur et renvoie un Blob (ou null si pas de fichier)
+function shrink(f,max,type){return new Promise((ok,ko)=>{
+ if(!f)return ok(null);
+ if(f.type&&!/^image\//.test(f.type)){alert("Ce fichier n'est pas une image. Choisissez une photo au format JPG ou PNG.");return ko()}
+ const src=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{URL.revokeObjectURL(src);const k=Math.min(1,max/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):ko(),type,.6)};
+ im.onerror=()=>{URL.revokeObjectURL(src);alert("Cette image n'a pas pu être lue. Utilisez une photo au format JPG ou PNG (les photos HEIC de certains iPhone ne sont pas acceptées).");ko()};
+ im.src=src})}
+
+// Transforme un Blob réduit en texte (data URL) à stocker dans Firestore
+function toData(blob){
+ if(!blob)return Promise.resolve('');
+ return new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(blob)});
+}
 function brand(){
  const l=S.logo?`<img src="${e(S.logo)}" alt="REMÈDE24" style="height:44px;display:block">`:'REMÈDE<b>24</b>';
  document.querySelectorAll('.logo').forEach(x=>x.innerHTML=l);
@@ -143,15 +156,17 @@ function view(id){
 function login(){return `<form class="form" id="lg" style="margin:auto;max-width:360px"><h2>Administrateur</h2><input type="email" id="em" required placeholder="E-mail" autocomplete="username"><input type="password" id="pw" required placeholder="Mot de passe" autocomplete="current-password"><button>Se connecter</button><a href="#/">← Retour au site</a></form>`}
 async function refresh(){
  try{
-  const c=(await site.get()).data()||{};U=c.U||'';S={...S,...c.S};Object.assign(P,c.P);
   const q=ok?arts.orderBy('d','desc').limit(100):arts.where('d','<=',Date.now()).orderBy('d','desc').limit(30);
-  A=(await q.get()).docs.map(x=>({...x.data(),id:x.id}));
+  // Les deux requêtes partent en même temps au lieu de l'une après l'autre
+  const [sc,snap]=await Promise.all([site.get(),q.get()]);
+  const c=sc.data()||{};U=c.U||'';S={...S,...c.S};Object.assign(P,c.P);
+  A=snap.docs.map(x=>({...x.data(),id:x.id}));
   const [,k,x]=location.hash.split('/');
   if(k==='a'&&!A.some(a=>a.id===x)){const one=await arts.doc(x).get().catch(()=>null);if(one&&one.exists)A.push({...one.data(),id:x})}
  }catch(err){alert('Connexion à la base impossible : '+err.message)}
  render();
 }
-const fail=err=>alert("Échec de l'enregistrement : "+err.message);
+const fail=err=>alert("Échec de l'enregistrement : "+(err&&err.message||err));
 function admin(){
  return `<p style="margin-bottom:16px"><a class="btn" href="#/">← Retour au site</a></p><h2>Publier un article</h2><form class="form" id="ed">
  <input id="t" required placeholder="Titre"><input id="r" required placeholder="Chapeau"><textarea id="b" rows="8" required placeholder="Texte de l'article"></textarea>
@@ -161,7 +176,7 @@ function admin(){
  <input id="v" type="url" placeholder="Lien vidéo (https://…)">
  <label>Programmer (facultatif) <input type="datetime-local" id="d"></label><button id="pb">Publier l'article</button></form>
  <h2 style="margin-top:28px">Logo, paramètres et réseaux</h2><form class="form" id="st">
- <label>Logo <input type="file" id="lf" accept="image/*"></label><label><input type="checkbox" id="lx" style="width:auto"> Retirer le logo</label>
+ <label>Logo (JPG ou PNG) <input type="file" id="lf" accept="image/png,image/jpeg,image/webp"></label><label><input type="checkbox" id="lx" style="width:auto"> Retirer le logo</label>
  <label>Slogan <input id="sl" value="${e(S.slogan)}"></label>
  ${NET.map(n=>`<label>${n} <input type="url" id="s${n}" value="${e(S[n])}"></label>`).join('')}<button>Enregistrer les paramètres</button></form>
  <h2 style="margin-top:28px">Pages du site</h2><form class="form" id="pg"><select id="pn" aria-label="Page">${Object.keys(P).map(n=>`<option>${n}</option>`).join('')}</select><textarea id="pt" rows="6" aria-label="Texte de la page">${e(Object.values(P)[0])}</textarea><button>Enregistrer la page</button></form>
@@ -175,6 +190,7 @@ function render(){
  :k==='s'?list('Résultats : '+(x||''),pub().filter(a=>(a.t+a.r+a.b).toLowerCase().includes((x||'').toLowerCase())))
  :k==='p'&&P[x]?`<article><h1>${x}</h1><div class="body">${e(P[x])}</div></article>`
  :k==='admin'?(ok?admin():login()):home();
+ if(k==='a')photos.doc(x).get().then(o=>{const img=$('#app .ph img'),full=o.exists&&o.data().img;if(img&&full)img.src=full}).catch(()=>{});
  if(k==='a'&&!A.some(a=>a.id===x))arts.doc(x).get().then(o=>{if(o.exists&&!A.some(a=>a.id===x)){A.push({...o.data(),id:x});render()}}).catch(()=>{});
  E=0;brand();
  $('#urg').innerHTML=U?`<div class="w"><span>URGENT</span>${e(U)}</div>`:'';
@@ -192,22 +208,38 @@ document.addEventListener('submit',ev=>{
  if(id==='nl')db.collection('abonnes').add({email:form.querySelector('input').value.trim()}).then(()=>{alert('Merci pour votre abonnement.');form.reset()}).catch(fail);
  if(id==='uf')site.set({U:$('#u').value.trim()},{merge:true}).then(()=>{alert('Bandeau mis à jour.');return refresh()}).catch(fail);
  if(id==='pg'){const n=$('#pn').value,t=$('#pt').value;site.set({P:{[n]:t}},{merge:true}).then(()=>{P[n]=t;alert('Page enregistrée.')}).catch(fail)}
- if(id==='st')shrink($('#lf').files[0],300,'image/png').then(l=>{
-  const n={...S,slogan:$('#sl').value.trim(),logo:$('#lx').checked?'':l||S.logo};
-  NET.forEach(k=>n[k]=$('#s'+k).value.trim());
-  return site.set({S:n},{merge:true}).then(()=>{S=n;brand();alert('Paramètres enregistrés.')}).catch(fail);
- });
- if(id==='ed')shrink($('#f').files[0],720,'image/jpeg').then(img=>{
-  const val=i=>$('#'+i).value.trim(),old=A.find(x=>x.id===E),btn=$('#pb');
-  const a={t:val('t'),r:val('r'),b:val('b'),c:val('c'),a:val('a')||'La Rédaction',v:val('v'),d:val('d')?+new Date(val('d')):old?old.d:Date.now(),img:img||old?.img||''};
-  btn.disabled=true;
-  (old?arts.doc(old.id).update(a):arts.add({...a,n:0})).then(()=>{E=0;alert(old?'Article modifié.':'Article publié.');return refresh()}).catch(err=>{btn.disabled=false;fail(err)});
- });
+ if(id==='st'){const f=$('#lf').files[0];
+  (f?shrink(f,160,'image/png').then(toData):Promise.resolve(null))
+  .then(logoUrl=>{
+   const n={...S,slogan:$('#sl').value.trim(),logo:$('#lx').checked?'':(logoUrl||S.logo)};
+   NET.forEach(k=>n[k]=$('#s'+k).value.trim());
+   return site.set({S:n},{merge:true}).then(()=>{S=n;brand();alert('Paramètres enregistrés.')});
+  })
+  .catch(err=>{if(err)fail(err)});
+ }
+ if(id==='ed'){const f=$('#f').files[0];
+  Promise.all(f?[shrink(f,360,'image/jpeg'),shrink(f,900,'image/jpeg')]:[null,null])
+  .then(async([th,full])=>{
+   const thumb=await toData(th),photo=await toData(full);
+   const val=i=>$('#'+i).value.trim(),old=A.find(x=>x.id===E),btn=$('#pb');
+   // La vignette reste dans l'article (liste rapide) ; la grande image va dans la collection "photos" (chargée seulement à l'ouverture)
+   const a={t:val('t'),r:val('r'),b:val('b'),c:val('c'),a:val('a')||'La Rédaction',v:val('v'),d:val('d')?+new Date(val('d')):old?old.d:Date.now(),thumb:thumb||old?.thumb||'',img:photo?'':(old?.img||'')};
+   btn.disabled=true;
+   try{
+    let target=old?old.id:null;
+    if(old)await arts.doc(old.id).update(a);
+    else{const ref=await arts.add({...a,n:0});target=ref.id}
+    if(photo)await photos.doc(target).set({img:photo});
+    E=0;alert(old?'Article modifié.':'Article publié.');return refresh();
+   }catch(err){btn.disabled=false;fail(err)}
+  })
+  .catch(err=>{if(err)fail(err)});
+ }
 });
 document.addEventListener('change',ev=>{if(ev.target.id==='pn')$('#pt').value=P[ev.target.value]});
 document.addEventListener('click',ev=>{if(ev.target.dataset.out){auth.signOut();return}
 const m=ev.target.dataset.edit;if(m){const a=A.find(x=>x.id==m);E=a.id;['t','r','b','c','a','v'].forEach(k=>$('#'+k).value=a[k]);$('#d').value='';$('#pb').textContent="Enregistrer les modifications";$('#ed').scrollIntoView();return}
-const d=ev.target.dataset.del;if(d&&confirm('Supprimer cet article ?'))arts.doc(d).delete().then(refresh).catch(fail)});
+const d=ev.target.dataset.del;if(d&&confirm('Supprimer cet article ?'))arts.doc(d).delete().then(()=>photos.doc(d).delete().catch(()=>{})).then(refresh).catch(fail)});
 let taps=0,tm;$('.copy').onclick=()=>{clearTimeout(tm);tm=setTimeout(()=>taps=0,2000);if(++taps===5){taps=0;location.hash='/admin'}};
 onhashchange=render;
 $('#app').innerHTML='<p>Chargement…</p>';
