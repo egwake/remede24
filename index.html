@@ -32,7 +32,8 @@ nav{background:color-mix(in srgb,var(--b) 70%,#000)}
 .topgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:28px}
 .hero{display:block;position:relative;border-radius:14px;overflow:hidden;background:#0b1d3f;box-shadow:0 2px 16px #0a2a5e26}
 .hero .ph{aspect-ratio:16/10;border-radius:0}
-.hcap{position:absolute;left:0;right:0;bottom:0;padding:14px 16px;background:rgba(8,26,62,.8)}
+.hcap{position:absolute;left:0;right:0;bottom:0;padding:90px 16px 14px;background:linear-gradient(transparent,rgba(8,26,62,.88) 55%)}
+.hcap .more{display:inline-block;margin-top:10px;background:#1e6fd9;color:#fff;font:600 13px system-ui;padding:6px 14px;border-radius:4px}
 .hcap h1{color:#fff;font-size:clamp(20px,4.6vw,30px);margin:8px 0 4px}
 .hcap p{color:#e6edf8;font-size:14px}
 .badge{display:inline-block;background:var(--y);color:var(--b);font:600 12px system-ui;padding:3px 10px;border-radius:4px}
@@ -251,12 +252,18 @@ function brand(){
 }
 function home(){
  const l=pub(),u=l[0],side=l.slice(1,4),rest=l.slice(4);
- return (u?`<section class="topgrid"><a class="hero" href="#/a/${u.id}">${ph(u)}<div class="hcap"><span class="badge">À la une</span><h1>${e(u.t)}</h1><p>${e(u.r)}</p></div></a><div class="side">${side.map(a=>`<a href="#/a/${a.id}">${ph(a)}<div><h3>${e(a.t)}</h3><p class="meta">${e(a.c)}, ${date(a.d)}</p></div></a>`).join('')}</div></section>`:'<p>Aucun article pour le moment.</p>')
+ return (u?`<section class="topgrid"><a class="hero" href="#/a/${u.id}">${heroMedia(u)}<div class="hcap"><span class="badge">À la une</span><h1>${e(u.t)}</h1><p>${e(u.r)}</p><span class="more">Lire plus →</span></div></a><div class="side">${side.map(a=>`<a href="#/a/${a.id}">${ph(a)}<div><h3>${e(a.t)}</h3><p class="meta">${e(a.c)}, ${date(a.d)}</p></div></a>`).join('')}</div></section>`:'<p>Aucun article pour le moment.</p>')
  +(rest.length?secList('Actualités récentes',rest.slice(0,6),'#/tout'):'')
  +TV.slice(0,4).map(c=>list(c,l.filter(a=>a.c===c).slice(0,3))).join('');
 }
 function secList(t,items,link){return `<section><h2>${e(t)}<a class="more" href="${link}">Voir toutes →</a></h2><div class="grid">${items.map(card).join('')}</div></section>`}
 // Liste des vidéos d'un article (les anciens articles ont un seul lien dans « v »)
+// Image de la une : la photo reste entière et lisible ; à défaut de photo, la vidéo de l'article
+function heroMedia(a){
+ if(a.thumb||a.img)return ph(a);
+ const v=url(vids(a)[0]||'');
+ return v?`<span class="ph"><video src="${e(v)}" controls playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;background:#000"></video></span>`:ph(a);
+}
 function vids(a){return a.vids&&a.vids.length?a.vids:(a.v?[a.v]:[])}
 // YouTube s'affiche dans la page ; les autres plateformes sont proposées en lien
 function vidHtml(u){
