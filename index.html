@@ -17,7 +17,12 @@ h1,h2,h3{font-family:Georgia,serif;line-height:1.2;color:var(--b)}
 .top a{margin-left:10px}
 header{position:sticky;top:0;background:var(--b);color:#fff;border-bottom:4px solid var(--y);z-index:5}
 header .w{display:flex;align-items:center;justify-content:space-between;padding-block:10px;gap:10px}
-.logo{font:900 26px Georgia,serif}.logo b{color:var(--y)}
+.logo{font:900 26px Georgia,serif;display:flex;align-items:center;justify-content:center;gap:8px;flex:1;min-width:0;color:#fff}.logo b{color:var(--y)}
+.lmark{height:44px;width:44px;border-radius:50%;object-fit:cover;flex:none}
+.lname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:900 22px Georgia,serif}
+header .lname{font-size:19px}
+.flogo{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 8px;color:#fff}
+.flogo .lmark{height:72px;width:72px}.flogo .lname{font:900 34px Georgia,serif;color:#fff}
 button,.btn{font:600 14px system-ui;background:var(--y);color:var(--b);border:0;border-radius:4px;padding:9px 14px;cursor:pointer}
 .ic{background:none;color:#fff;font-size:22px;padding:4px 8px}
 nav{display:none;background:var(--b)}nav.on{display:block}nav a{display:block;padding:10px 16px;border-top:1px solid #ffffff22}
@@ -41,7 +46,7 @@ footer{background:var(--b);color:#fff;padding:28px 0;border-top:4px solid var(--
 @media(min-width:900px){#menu{display:none}nav{display:block}nav .w{display:flex;flex-wrap:wrap}nav a{border:0;padding:8px 12px}.une{display:grid;grid-template-columns:3fr 2fr;gap:24px;align-items:center}}
 #roles{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:6px;background:#fff}#roles a{text-align:center;border:2px solid var(--b);border-radius:4px;padding:8px 2px;font:600 14px system-ui;color:var(--b)}#roles a.on{background:var(--b);color:#fff}
 footer .dev{user-select:none;-webkit-user-select:none;pointer-events:none;border-top:1px solid #ffffff33;margin:14px 0;padding-top:14px;font-size:14px;overflow-wrap:anywhere}footer .btn{margin:0}
-body{background:#f7f8fb}
+body{background:var(--bg,#f7f8fb);background-size:cover;background-attachment:fixed}
 header{box-shadow:0 4px 18px #0a2a5e40;border-bottom-width:3px}.logo{letter-spacing:.5px}
 .logo img{border-radius:50%;object-fit:cover}
 /* Adaptation à tous les écrans : rien ne doit dépasser la largeur de l'écran */
@@ -66,6 +71,12 @@ footer form{margin:28px auto 18px}.pages a{font-size:13px;opacity:.85}footer .co
 @media(min-width:900px){.une{display:grid}}
 .soc{flex-wrap:wrap;gap:10px}.soc a{width:44px;height:44px;border:0;opacity:1;color:#fff}
 .soc a[aria-label=Facebook]{background:#1877f2}.soc a[aria-label=Instagram]{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)}.soc a[aria-label=X]{background:#000}.soc a[aria-label=YouTube]{background:#f00}.soc a[aria-label=TikTok]{background:#000;box-shadow:-2px 0 #25f4ee,2px 0 #fe2c55}.soc a[aria-label=WhatsApp]{background:#25d366}
+/* Thème sombre */
+body.dark{--t:#e6edf7;--bg:#0b1220;--l:#24314d}
+body.dark h1,body.dark h2,body.dark h3{color:var(--y)}
+body.dark .grid>a,body.dark .une{background:#16213a;color:#e6edf7}
+body.dark .meta{color:#9fb0c8}
+body.dark input,body.dark textarea,body.dark select{background:#16213a;color:#e6edf7;border-color:#24314d}
 </style>
 </head>
 <body>
@@ -78,7 +89,7 @@ footer form{margin:28px auto 18px}.pages a{font-size:13px;opacity:.85}footer .co
 <div class="urg" id="urg"></div>
 <main class="w" id="app"></main>
 <footer><div class="w">
-<p class="logo">REMÈDE<b>24</b></p><p id="slogan"></p>
+<div class="flogo" id="flogo"></div><p id="slogan"></p>
 <h4>Catégories</h4><div class="cats" id="cats"></div>
 <h4>Suivez-nous</h4><div class="soc" id="soc"></div>
 <form id="nl"><input type="email" required placeholder="Votre e-mail" aria-label="E-mail"><button>S'abonner</button></form>
@@ -151,9 +162,20 @@ function roundLogo(f,size){return new Promise((ok,ko)=>{
   c.toBlob(b=>b?ok(b):ko(),'image/png')};
  im.onerror=()=>{URL.revokeObjectURL(src);alert("Cette image n'a pas pu être lue. Utilisez une photo au format JPG ou PNG (les photos HEIC de certains iPhone ne sont pas acceptées).");ko()};
  im.src=src})}
+// Applique les couleurs, le thème et l'image de fond choisis dans l'administration
+function applyTheme(){
+ const r=document.documentElement.style;
+ r.setProperty('--b',S.cb||'#0a2a5e');r.setProperty('--y',S.ca||'#7cc4ff');
+ r.setProperty('--t',S.ct||'#14213d');r.setProperty('--bg',S.cf||'#f7f8fb');
+ document.body.classList.toggle('dark',S.theme==='sombre');
+ document.body.style.backgroundImage=S.bgImg?`url("${S.bgImg}")`:'';
+}
 function brand(){
- const l=S.logo?`<img src="${e(S.logo)}" alt="REMÈDE24" style="height:44px;display:block">`:'REMÈDE<b>24</b>';
- document.querySelectorAll('.logo').forEach(x=>x.innerHTML=l);
+ const mark=S.logo?`<img class="lmark" src="${e(S.logo)}" alt="">`:'';
+ const name=`<span class="lname">${e(S.nom||'REMÈDE24')}</span>`;
+ document.querySelectorAll('.logo').forEach(x=>x.innerHTML=mark+name);
+ $('#flogo').innerHTML=mark+name;
+ applyTheme();
  $('#slogan').textContent=S.slogan;
  $('#yr').textContent=new Date().getFullYear();
  $('#bar').innerHTML='';
@@ -200,8 +222,18 @@ function admin(){
  <label>Programmer (facultatif) <input type="datetime-local" id="d"></label><button id="pb">Publier l'article</button></form>
  <h2 style="margin-top:28px">Logo, paramètres et réseaux</h2><form class="form" id="st">
  <label>Logo (JPG ou PNG) <input type="file" id="lf" accept="image/png,image/jpeg,image/webp"></label><label><input type="checkbox" id="lx" style="width:auto"> Retirer le logo</label>
+ <label>Nom du site <input id="snom" value="${e(S.nom||'REMÈDE24')}"></label>
  <label>Slogan <input id="sl" value="${e(S.slogan)}"></label>
  ${NET.map(n=>`<label>${n} <input type="url" id="s${n}" value="${e(S[n])}"></label>`).join('')}<button>Enregistrer les paramètres</button></form>
+ <h2 style="margin-top:28px">Apparence du site</h2><form class="form" id="ap">
+ <label>Couleur principale (en-tête, pied de page) <input type="color" id="cb" value="${S.cb||'#0a2a5e'}"></label>
+ <label>Couleur d'accent (boutons, titres) <input type="color" id="ca" value="${S.ca||'#7cc4ff'}"></label>
+ <label>Couleur du texte <input type="color" id="ct" value="${S.ct||'#14213d'}"></label>
+ <label>Couleur de fond <input type="color" id="cf" value="${S.cf||'#f7f8fb'}"></label>
+ <label>Thème <select id="th"><option value="clair"${S.theme!=='sombre'?' selected':''}>Clair</option><option value="sombre"${S.theme==='sombre'?' selected':''}>Sombre</option></select></label>
+ <label>Image de fond (facultatif) <input type="file" id="bg" accept="image/*"></label>
+ <label><input type="checkbox" id="bgx" style="width:auto"> Retirer l'image de fond</label>
+ <button>Enregistrer l'apparence</button></form>
  <h2 style="margin-top:28px">Sécurité du compte</h2><form class="form" id="sec">
  <input type="password" id="cp" required placeholder="Mot de passe actuel" autocomplete="current-password">
  <input type="email" id="ne" placeholder="Nouvel e-mail (facultatif)" autocomplete="off">
@@ -217,7 +249,7 @@ function render(){
  :k==='r'?list(x,pub().filter(a=>a.c===x))
  :k==='s'?list('Résultats : '+(x||''),pub().filter(a=>(a.t+a.r+a.b).toLowerCase().includes((x||'').toLowerCase())))
  :k==='p'&&P[x]?`<article><h1>${x}</h1><div class="body">${e(P[x])}</div></article>`
- :k==='admin'?(ok?admin():login()):home();
+ :k==='admin'?(ok?admin():(loginOpen?login():home())):home();
  if(k==='a')photos.doc(x).get().then(o=>{if(!o.exists)return;const d=o.data(),imgs=d.imgs||(d.img?[d.img]:[]);if(!imgs.length)return;const img=$('#app .ph img');if(img)img.src=imgs[0];if(imgs.length>1)$('#app .ph').insertAdjacentHTML('afterend',`<div class="gal">${imgs.slice(1).map(s=>`<img src="${s}" alt="" loading="lazy" onclick="document.querySelector('#app .ph img').src=this.src">`).join('')}</div>`)}).catch(()=>{});
  if(k==='a'&&!A.some(a=>a.id===x))arts.doc(x).get().then(o=>{if(o.exists&&!A.some(a=>a.id===x)){A.push({...o.data(),id:x});render()}}).catch(()=>{});
  E=0;brand();
@@ -235,6 +267,14 @@ document.addEventListener('submit',ev=>{
  if(id==='sf')location.hash='/s/'+$('#q').value.replace(/\//g,' ');
  if(id==='nl')db.collection('abonnes').add({email:form.querySelector('input').value.trim()}).then(()=>{alert('Merci pour votre abonnement.');form.reset()}).catch(fail);
  if(id==='uf')site.set({U:$('#u').value.trim()},{merge:true}).then(()=>{alert('Bandeau mis à jour.');return refresh()}).catch(fail);
+ if(id==='ap'){const f=$('#bg').files[0];
+  (f?shrink(f,1200,'image/jpeg').then(toData):Promise.resolve(null))
+  .then(img=>{
+   const n={...S,cb:$('#cb').value,ca:$('#ca').value,ct:$('#ct').value,cf:$('#cf').value,theme:$('#th').value,bgImg:$('#bgx').checked?'':(img||S.bgImg||'')};
+   return site.set({S:n},{merge:true}).then(()=>{S=n;brand();alert('Apparence enregistrée.')});
+  })
+  .catch(err=>{if(err)fail(err)});
+ }
  if(id==='sec'){
   const u=auth.currentUser,cp=$('#cp').value,ne=$('#ne').value.trim(),np=$('#np').value;
   if(!ne&&!np)return alert('Indiquez un nouvel e-mail ou un nouveau mot de passe.');
@@ -248,7 +288,7 @@ document.addEventListener('submit',ev=>{
  if(id==='st'){const f=$('#lf').files[0];
   (f?roundLogo(f,256).then(toData):Promise.resolve(null))
   .then(logoUrl=>{
-   const n={...S,slogan:$('#sl').value.trim(),logo:$('#lx').checked?'':(logoUrl||S.logo)};
+   const n={...S,nom:$('#snom').value.trim()||'REMÈDE24',slogan:$('#sl').value.trim(),logo:$('#lx').checked?'':(logoUrl||S.logo)};
    NET.forEach(k=>n[k]=$('#s'+k).value.trim());
    return site.set({S:n},{merge:true}).then(()=>{S=n;brand();alert('Paramètres enregistrés.')});
   })
@@ -274,10 +314,14 @@ document.addEventListener('submit',ev=>{
  }
 });
 document.addEventListener('change',ev=>{if(ev.target.id==='pn')$('#pt').value=P[ev.target.value]});
-document.addEventListener('click',ev=>{if(ev.target.dataset.out){auth.signOut();return}
+document.addEventListener('click',ev=>{if(ev.target.dataset.out){loginOpen=false;location.hash='/';auth.signOut();return}
 const m=ev.target.dataset.edit;if(m){const a=A.find(x=>x.id==m);E=a.id;['t','r','b','c','a','v'].forEach(k=>$('#'+k).value=a[k]);$('#d').value='';$('#pb').textContent="Enregistrer les modifications";$('#ed').scrollIntoView();return}
 const d=ev.target.dataset.del;if(d&&confirm('Supprimer cet article ?'))arts.doc(d).delete().then(()=>photos.doc(d).delete().catch(()=>{})).then(refresh).catch(fail)});
-let taps=0,tm;$('.copy').onclick=()=>{clearTimeout(tm);tm=setTimeout(()=>taps=0,2000);if(++taps===5){taps=0;location.hash='/admin'}};
+// Accès administrateur discret : appui long (3 secondes) sur le logo du pied de page.
+// Sans cet appui, l'adresse /admin affiche simplement l'accueil.
+let loginOpen=false,hold;
+document.addEventListener('pointerdown',ev=>{if(ev.target.closest&&ev.target.closest('#flogo'))hold=setTimeout(()=>{loginOpen=true;location.hash='/admin';render()},3000)});
+['pointerup','pointerleave','pointercancel'].forEach(t=>document.addEventListener(t,()=>clearTimeout(hold)));
 onhashchange=render;
 $('#app').innerHTML='<p>Chargement…</p>';
 auth.onAuthStateChanged(u=>{ok=!!u;refresh()});
