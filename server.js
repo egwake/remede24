@@ -63,7 +63,12 @@ const server = http.createServer(async (req, res) => {
     // Photo de l'article, renvoyée comme vraie image (WhatsApp et Facebook en ont besoin)
     m = u.pathname.match(/^\/img\/([A-Za-z0-9]+)\/?$/);
     if (m) {
-      const data = await firstPhoto(m[1]);
+      // Photo complète d'abord ; à défaut, la vignette enregistrée avec l'article
+      let data = await firstPhoto(m[1]);
+      if (!data) {
+        const art = await getDoc(`articles/${m[1]}`);
+        data = art && art.fields && art.fields.thumb ? art.fields.thumb.stringValue : null;
+      }
       const mm = data && data.match(/^data:(image\/[a-z+]+);base64,(.*)$/);
       if (!mm) { res.writeHead(302, { Location: `${SITE}/icon-512.png` }); return res.end(); }
       res.writeHead(200, { 'Content-Type': mm[1], 'Cache-Control': 'public, max-age=86400' });
