@@ -43,6 +43,8 @@ footer{background:var(--b);color:#fff;padding:28px 0;border-top:4px solid var(--
 footer .dev{user-select:none;-webkit-user-select:none;pointer-events:none;border-top:1px solid #ffffff33;margin:14px 0;padding-top:14px;font-size:14px;overflow-wrap:anywhere}footer .btn{margin:0}
 body{background:#f7f8fb}
 header{box-shadow:0 4px 18px #0a2a5e40;border-bottom-width:3px}.logo{letter-spacing:.5px}
+.logo img{border-radius:50%;object-fit:cover}
+.gal{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gal img{width:110px;height:76px;object-fit:cover;border-radius:8px;cursor:pointer}
 h1,h2{letter-spacing:-.3px}h2{border:0;display:flex;align-items:center;gap:10px;padding:0}h2::before{content:"";width:5px;height:1em;background:var(--y);border-radius:3px;flex:none}
 .grid>a,.une{background:#fff;border-radius:14px;box-shadow:0 2px 16px #0a2a5e14;padding:12px}.une{display:block}.ph{border-radius:10px}.grid h3{margin-top:12px}
 .tags a{background:#fff;border-color:var(--l);font-weight:600;color:var(--b)}
@@ -128,12 +130,25 @@ function toData(blob){
  if(!blob)return Promise.resolve('');
  return new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(blob)});
 }
+// Logo : recadré au centre en carré, puis découpé en cercle (fond transparent)
+function roundLogo(f,size){return new Promise((ok,ko)=>{
+ if(!f)return ok(null);
+ if(f.type&&!/^image\//.test(f.type)){alert("Ce fichier n'est pas une image. Choisissez une photo au format JPG ou PNG.");return ko()}
+ const src=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{URL.revokeObjectURL(src);
+  const s=Math.min(im.width,im.height),sx=(im.width-s)/2,sy=(im.height-s)/2;
+  const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');
+  g.beginPath();g.arc(size/2,size/2,size/2,0,Math.PI*2);g.closePath();g.clip();
+  g.drawImage(im,sx,sy,s,s,0,0,size,size);
+  c.toBlob(b=>b?ok(b):ko(),'image/png')};
+ im.onerror=()=>{URL.revokeObjectURL(src);alert("Cette image n'a pas pu être lue. Utilisez une photo au format JPG ou PNG (les photos HEIC de certains iPhone ne sont pas acceptées).");ko()};
+ im.src=src})}
 function brand(){
  const l=S.logo?`<img src="${e(S.logo)}" alt="REMÈDE24" style="height:44px;display:block">`:'REMÈDE<b>24</b>';
  document.querySelectorAll('.logo').forEach(x=>x.innerHTML=l);
  $('#slogan').textContent=S.slogan;
  $('#yr').textContent=new Date().getFullYear();
- $('#bar').innerHTML=ok?'<a href="#/admin">Espace administrateur</a><a href="#/" data-out="1">Déconnexion</a>':'';
+ $('#bar').innerHTML='';
  $('#soc').innerHTML=NET.filter(n=>url(S[n])).map(n=>`<a href="${e(S[n])}" aria-label="${n}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24">${ICO[n]}</svg></a>`).join('');
 }
 function home(){
@@ -168,11 +183,11 @@ async function refresh(){
 }
 const fail=err=>alert("Échec de l'enregistrement : "+(err&&err.message||err));
 function admin(){
- return `<p style="margin-bottom:16px"><a class="btn" href="#/">← Retour au site</a></p><h2>Publier un article</h2><form class="form" id="ed">
+ return `<p style="margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#/">← Retour au site</a><button type="button" data-out="1">Se déconnecter</button></p><h2>Publier un article</h2><form class="form" id="ed">
  <input id="t" required placeholder="Titre"><input id="r" required placeholder="Chapeau"><textarea id="b" rows="8" required placeholder="Texte de l'article"></textarea>
  <select id="c" aria-label="Rubrique">${[...R,...TV].map(c=>`<option>${c}</option>`).join('')}</select>
  <input id="a" placeholder="Signature du journaliste">
- <label>Photo <input type="file" id="f" accept="image/*"></label>
+ <label>Photos (une ou plusieurs, 4 max. ; la première sert de couverture) <input type="file" id="f" accept="image/*" multiple></label>
  <input id="v" type="url" placeholder="Lien vidéo (https://…)">
  <label>Programmer (facultatif) <input type="datetime-local" id="d"></label><button id="pb">Publier l'article</button></form>
  <h2 style="margin-top:28px">Logo, paramètres et réseaux</h2><form class="form" id="st">
@@ -190,7 +205,7 @@ function render(){
  :k==='s'?list('Résultats : '+(x||''),pub().filter(a=>(a.t+a.r+a.b).toLowerCase().includes((x||'').toLowerCase())))
  :k==='p'&&P[x]?`<article><h1>${x}</h1><div class="body">${e(P[x])}</div></article>`
  :k==='admin'?(ok?admin():login()):home();
- if(k==='a')photos.doc(x).get().then(o=>{const img=$('#app .ph img'),full=o.exists&&o.data().img;if(img&&full)img.src=full}).catch(()=>{});
+ if(k==='a')photos.doc(x).get().then(o=>{if(!o.exists)return;const d=o.data(),imgs=d.imgs||(d.img?[d.img]:[]);if(!imgs.length)return;const img=$('#app .ph img');if(img)img.src=imgs[0];if(imgs.length>1)$('#app .ph').insertAdjacentHTML('afterend',`<div class="gal">${imgs.slice(1).map(s=>`<img src="${s}" alt="" loading="lazy" onclick="document.querySelector('#app .ph img').src=this.src">`).join('')}</div>`)}).catch(()=>{});
  if(k==='a'&&!A.some(a=>a.id===x))arts.doc(x).get().then(o=>{if(o.exists&&!A.some(a=>a.id===x)){A.push({...o.data(),id:x});render()}}).catch(()=>{});
  E=0;brand();
  $('#urg').innerHTML=U?`<div class="w"><span>URGENT</span>${e(U)}</div>`:'';
@@ -209,7 +224,7 @@ document.addEventListener('submit',ev=>{
  if(id==='uf')site.set({U:$('#u').value.trim()},{merge:true}).then(()=>{alert('Bandeau mis à jour.');return refresh()}).catch(fail);
  if(id==='pg'){const n=$('#pn').value,t=$('#pt').value;site.set({P:{[n]:t}},{merge:true}).then(()=>{P[n]=t;alert('Page enregistrée.')}).catch(fail)}
  if(id==='st'){const f=$('#lf').files[0];
-  (f?shrink(f,160,'image/png').then(toData):Promise.resolve(null))
+  (f?roundLogo(f,256).then(toData):Promise.resolve(null))
   .then(logoUrl=>{
    const n={...S,slogan:$('#sl').value.trim(),logo:$('#lx').checked?'':(logoUrl||S.logo)};
    NET.forEach(k=>n[k]=$('#s'+k).value.trim());
@@ -217,19 +232,19 @@ document.addEventListener('submit',ev=>{
   })
   .catch(err=>{if(err)fail(err)});
  }
- if(id==='ed'){const f=$('#f').files[0];
-  Promise.all(f?[shrink(f,360,'image/jpeg'),shrink(f,900,'image/jpeg')]:[null,null])
-  .then(async([th,full])=>{
-   const thumb=await toData(th),photo=await toData(full);
+ if(id==='ed'){const fs=[...$('#f').files].slice(0,4);
+  Promise.all([fs[0]?shrink(fs[0],360,'image/jpeg'):null,Promise.all(fs.map(f=>shrink(f,800,'image/jpeg')))])
+  .then(async([th,blobs])=>{
+   const thumb=await toData(th),imgs=await Promise.all(blobs.map(toData));
    const val=i=>$('#'+i).value.trim(),old=A.find(x=>x.id===E),btn=$('#pb');
    // La vignette reste dans l'article (liste rapide) ; la grande image va dans la collection "photos" (chargée seulement à l'ouverture)
-   const a={t:val('t'),r:val('r'),b:val('b'),c:val('c'),a:val('a')||'La Rédaction',v:val('v'),d:val('d')?+new Date(val('d')):old?old.d:Date.now(),thumb:thumb||old?.thumb||'',img:photo?'':(old?.img||'')};
+   const a={t:val('t'),r:val('r'),b:val('b'),c:val('c'),a:val('a')||'La Rédaction',v:val('v'),d:val('d')?+new Date(val('d')):old?old.d:Date.now(),thumb:thumb||old?.thumb||'',img:imgs.length?'':(old?.img||'')};
    btn.disabled=true;
    try{
     let target=old?old.id:null;
     if(old)await arts.doc(old.id).update(a);
     else{const ref=await arts.add({...a,n:0});target=ref.id}
-    if(photo)await photos.doc(target).set({img:photo});
+    if(imgs.length)await photos.doc(target).set({imgs});
     E=0;alert(old?'Article modifié.':'Article publié.');return refresh();
    }catch(err){btn.disabled=false;fail(err)}
   })
