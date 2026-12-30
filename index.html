@@ -115,9 +115,8 @@ body.dark input,body.dark textarea,body.dark select{background:#16213a;color:#e6
 <body>
 <div id="bar"></div>
 <header>
-<div class="w"><button class="ic" id="menu" aria-label="Menu">☰</button><a class="logo" href="#/"></a><div class="hinfo" id="hinfo"></div><span><button class="ic" id="loupe" aria-label="Rechercher">⌕</button> <a class="btn" href="#/r/Le Direct">● Direct</a></span></div>
+<div class="w"><a class="logo" href="#/"></a><div class="hinfo" id="hinfo"></div><span><button class="ic" id="loupe" aria-label="Rechercher">⌕</button> <a class="btn" href="#/r/Le Direct">● Direct</a></span></div>
 <div class="soc hsoc" id="hsoc"></div><form id="sf" class="w"><input id="q" placeholder="Rechercher un article" aria-label="Rechercher"><button>Chercher</button></form>
-<nav><div class="w" id="nav"></div></nav>
 </header>
 <div class="urg" id="urg"></div>
 <main class="w" id="app"></main>
@@ -324,12 +323,10 @@ function render(){
  if(k==='a'&&!A.some(a=>a.id===x))arts.doc(x).get().then(o=>{if(o.exists&&!A.some(a=>a.id===x)){A.push({...o.data(),id:x});render()}}).catch(()=>{});
  E=0;PICS=[];brand();goPresence();markCur();
  $('#urg').innerHTML=U?`<div class="w"><span>URGENT</span>${e(U)}</div>`:'';
- $('nav').classList.remove('on');scrollTo(0,0);
+ scrollTo(0,0);
 }
-$('#nav').innerHTML=[['Accueil','#/'],...[...R,...TV.slice(0,4)].map(c=>[c,'#/r/'+c]),['Prestations','#/p/Nos prestations']].map(([t,h])=>`<a href="${h}" data-r="${e(t)}">${e(t)}</a>`).join('');
 $('#cats').innerHTML=R.map(c=>`<a href="#/r/${c}">${c}</a>`).join('');
 $('#pages').innerHTML=Object.keys(P).map(p=>`<a href="#/p/${p}">${p}</a>`).join('')+'';
-$('#menu').onclick=()=>$('nav').classList.toggle('on');
 $('#loupe').onclick=()=>$('#sf').classList.toggle('on');
 document.addEventListener('submit',ev=>{
  ev.preventDefault();const id=ev.target.id,form=ev.target;
