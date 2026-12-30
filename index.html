@@ -253,7 +253,6 @@ function home(){
  const l=pub(),u=l[0],side=l.slice(1,4),rest=l.slice(4);
  return (u?`<section class="topgrid"><a class="hero" href="#/a/${u.id}">${ph(u)}<div class="hcap"><span class="badge">À la une</span><h1>${e(u.t)}</h1><p>${e(u.r)}</p></div></a><div class="side">${side.map(a=>`<a href="#/a/${a.id}">${ph(a)}<div><h3>${e(a.t)}</h3><p class="meta">${e(a.c)}, ${date(a.d)}</p></div></a>`).join('')}</div></section>`:'<p>Aucun article pour le moment.</p>')
  +(rest.length?secList('Actualités récentes',rest.slice(0,6),'#/tout'):'')
- +`<section><h2>Les grandes rubriques</h2>${tags(R)}</section>`
  +TV.slice(0,4).map(c=>list(c,l.filter(a=>a.c===c).slice(0,3))).join('');
 }
 function secList(t,items,link){return `<section><h2>${e(t)}<a class="more" href="${link}">Voir toutes →</a></h2><div class="grid">${items.map(card).join('')}</div></section>`}
