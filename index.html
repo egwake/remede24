@@ -277,30 +277,38 @@ async function refresh(){
  render();
 }
 const fail=err=>alert("Échec de l'enregistrement : "+(err&&err.message||err));
-// Liste des photos choisies (4 max.), ajoutées une par une depuis le bouton
+// Photos d'un article : une photo par document, sans limite de nombre (sous-collection photos/{id}/p)
+const PHOTO_BATCH=10;
+async function wipePhotos(id){
+ const docs=(await photos.doc(id).collection('p').get()).docs;
+ for(let i=0;i<docs.length;i+=400){const bt=db.batch();docs.slice(i,i+400).forEach(d=>bt.delete(d.ref));await bt.commit()}
+ await photos.doc(id).delete().catch(()=>{});
+}
+async function savePhotos(id,imgs){
+ await wipePhotos(id);
+ const col=photos.doc(id).collection('p');
+ for(let i=0;i<imgs.length;i+=PHOTO_BATCH){const bt=db.batch();imgs.slice(i,i+PHOTO_BATCH).forEach((d,j)=>bt.set(col.doc(String(i+j).padStart(5,'0')),{d,o:i+j}));await bt.commit()}
+}
+// Liste des photos choisies, ajoutées une par une depuis le bouton
 function showPics(){
  $('#pv').innerHTML=PICS.map((f,i)=>`<span style="position:relative;width:84px;height:84px"><img src="${URL.createObjectURL(f)}" alt="" style="width:84px;height:84px;object-fit:cover;border-radius:8px"><button type="button" data-rm="${i}" aria-label="Retirer la photo" style="position:absolute;top:2px;right:2px;width:26px;height:26px;padding:0;border-radius:50%;background:#000a;color:#fff">✕</button></span>`).join('');
- $('#addp').textContent=PICS.length?`+ Ajouter (${PICS.length}/4)`:'+ Ajouter des photos';
- $('#addp').disabled=PICS.length>=4;
+ $('#addp').textContent='+ Ajouter des photos';
 }
 function pickPhotos(inp){
- const n=[...inp.files],room=4-PICS.length,imgs=n.filter(f=>/^image\//.test(f.type));
- PICS.push(...imgs.slice(0,Math.max(0,room)));
+ const n=[...inp.files],imgs=n.filter(f=>/^image\//.test(f.type));
+ PICS.push(...imgs);
  if(imgs.length<n.length)alert('Seules les photos sont acceptées : les vidéos ont été ignorées.');
- else if(imgs.length>room)alert('Maximum 4 photos par article : les suivantes ont été ignorées.');
  inp.value='';showPics();
 }
 // Vidéos choisies dans la galerie (4 max.), envoyées au moment de publier
 function showVF(){
  $('#pvv').innerHTML=VIDF.map((f,i)=>`<span style="position:relative;width:84px;height:84px"><video src="${URL.createObjectURL(f)}" muted preload="metadata" style="width:84px;height:84px;object-fit:cover;border-radius:8px;background:#000"></video><button type="button" data-vrm="${i}" aria-label="Retirer la vidéo" style="position:absolute;top:2px;right:2px;width:26px;height:26px;padding:0;border-radius:50%;background:#000a;color:#fff">✕</button></span>`).join('');
- $('#addvf').textContent=VIDF.length?`+ Ajouter des vidéos (${VIDF.length}/4)`:'+ Ajouter des vidéos';
- $('#addvf').disabled=VIDF.length>=4;
+ $('#addvf').textContent='+ Ajouter des vidéos';
 }
 function pickVideos(inp){
- const n=[...inp.files],room=4-VIDF.length,vs=n.filter(f=>/^video\//.test(f.type));
- VIDF.push(...vs.slice(0,Math.max(0,room)));
+ const n=[...inp.files],vs=n.filter(f=>/^video\//.test(f.type));
+ VIDF.push(...vs);
  if(vs.length<n.length)alert('Seules les vidéos sont acceptées ici.');
- else if(vs.length>room)alert('Maximum 4 vidéos par article : les suivantes ont été ignorées.');
  inp.value='';showVF();
 }
 // Envoi d'une vidéo vers Cloudinary ; renvoie son adresse publique
@@ -317,8 +325,8 @@ function admin(){
  <input id="t" required placeholder="Titre"><input id="r" required placeholder="Chapeau"><textarea id="b" rows="8" required placeholder="Texte de l'article"></textarea>
  <select id="c" aria-label="Rubrique">${[...R,...TV].map(c=>`<option>${c}</option>`).join('')}</select>
  <input id="a" placeholder="Signature du journaliste">
- <div class="fp"><span>Photos (4 max. ; la première sert de couverture)</span><div id="pv" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0"></div><button type="button" id="addp">+ Ajouter des photos</button><input type="file" id="f" accept="image/jpeg,image/png,image/webp" multiple hidden></div>
- <div class="fp"><span>Vidéos (facultatif, 4 max.)</span><div id="pvv" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0"></div><button type="button" id="addvf">+ Ajouter des vidéos</button><input type="file" id="fv" accept="video/*" multiple hidden></div>
+ <div class="fp"><span>Photos (sans limite ; la première sert de couverture)</span><div id="pv" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0"></div><button type="button" id="addp">+ Ajouter des photos</button><input type="file" id="f" accept="image/jpeg,image/png,image/webp" multiple hidden></div>
+ <div class="fp"><span>Vidéos (facultatif, sans limite)</span><div id="pvv" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0"></div><button type="button" id="addvf">+ Ajouter des vidéos</button><input type="file" id="fv" accept="video/*" multiple hidden></div>
  <label>Programmer (facultatif) <input type="datetime-local" id="d"></label><button id="pb">Publier l'article</button></form>
  <h2 style="margin-top:28px">Logo, paramètres et réseaux</h2><form class="form" id="st">
  <label>Logo (JPG ou PNG) <input type="file" id="lf" accept="image/png,image/jpeg,image/webp"></label><label><input type="checkbox" id="lx" style="width:auto"> Retirer le logo</label>
@@ -353,7 +361,7 @@ function render(){
  :k==='s'?list('Résultats : '+(x||''),pub().filter(a=>(a.t+a.r+a.b).toLowerCase().includes((x||'').toLowerCase())))
  :k==='p'&&P[x]?`<article><h1>${x}</h1><div class="body">${e(P[x])}</div></article>`
  :k==='admin'?(ok?admin():(loginOpen?login():home())):home();
- if(k==='a')photos.doc(x).get().then(o=>{if(!o.exists)return;const d=o.data(),imgs=d.imgs||(d.img?[d.img]:[]);if(!imgs.length)return;const img=$('#app .ph img');if(img)img.src=imgs[0];if(imgs.length>1)$('#app .ph').insertAdjacentHTML('afterend',`<div class="gal">${imgs.slice(1).map(s=>`<img src="${s}" alt="" loading="lazy" onclick="document.querySelector('#app .ph img').src=this.src">`).join('')}</div>`)}).catch(()=>{});
+ if(k==='a')photos.doc(x).collection('p').orderBy('o').get().then(async s=>{let imgs=s.docs.map(q=>q.data().d);if(!imgs.length){const o=await photos.doc(x).get(),d=o.data()||{};imgs=d.imgs||(d.img?[d.img]:[])}if(!imgs.length)return;const img=$('#app .ph img');if(img)img.src=imgs[0];if(imgs.length>1)$('#app .ph').insertAdjacentHTML('afterend',`<div class="gal">${imgs.slice(1).map(s=>`<img src="${s}" alt="" loading="lazy" onclick="document.querySelector('#app .ph img').src=this.src">`).join('')}</div>`)}).catch(()=>{});
  if(k==='a'&&!A.some(a=>a.id===x))arts.doc(x).get().then(o=>{if(o.exists&&!A.some(a=>a.id===x)){A.push({...o.data(),id:x});render()}}).catch(()=>{});
  E=0;PICS=[];VIDF=[];brand();goPresence();markCur();
  $('#urg').innerHTML=U?`<div class="w"><span>URGENT</span>${e(U)}</div>`:'';
@@ -395,7 +403,7 @@ document.addEventListener('submit',ev=>{
   })
   .catch(err=>{if(err)fail(err)});
  }
- if(id==='ed'){const fs=PICS.slice(0,4);
+ if(id==='ed'){const fs=PICS;
   Promise.all([fs[0]?shrink(fs[0],360,'image/jpeg'):null,Promise.all(fs.map(f=>shrink(f,800,'image/jpeg')))])
   .then(async([th,blobs])=>{
    const thumb=await toData(th),imgs=await Promise.all(blobs.map(toData));
@@ -414,7 +422,7 @@ document.addEventListener('submit',ev=>{
     let target=old?old.id:null;
     if(old)await arts.doc(old.id).update(a);
     else{const ref=await arts.add({...a,n:0});target=ref.id}
-    if(imgs.length)await photos.doc(target).set({imgs});
+    if(imgs.length)await savePhotos(target,imgs);
     E=0;PICS=[];VIDF=[];alert(old?'Article modifié.':'Article publié.');return refresh();
    }catch(err){btn.disabled=false;btn.textContent=btnTxt;fail(err)}
   })
@@ -428,7 +436,7 @@ if(ev.target.id==='addp'){$('#f').click();return}
 if(ev.target.dataset.rm!==undefined&&ev.target.closest('#pv')){PICS.splice(+ev.target.dataset.rm,1);return showPics()}
 if(ev.target.dataset.out){loginOpen=false;location.hash='/';auth.signOut();return}
 const m=ev.target.dataset.edit;if(m){const a=A.find(x=>x.id==m);E=a.id;PICS=[];showPics();VIDF=[];showVF();['t','r','b','c','a'].forEach(k=>$('#'+k).value=a[k]);$('#d').value='';$('#pb').textContent="Enregistrer les modifications";$('#ed').scrollIntoView();return}
-const d=ev.target.dataset.del;if(d&&confirm('Supprimer cet article ?'))arts.doc(d).delete().then(()=>photos.doc(d).delete().catch(()=>{})).then(refresh).catch(fail)});
+const d=ev.target.dataset.del;if(d&&confirm('Supprimer cet article ?'))arts.doc(d).delete().then(()=>wipePhotos(d)).then(refresh).catch(fail)});
 // Accès administrateur : le cadenas du bas de page. Sans lui, l'adresse /admin affiche simplement l'accueil.
 let loginOpen=false;
 $('#lockbtn').onclick=()=>{loginOpen=true;location.hash='/admin';render()};
