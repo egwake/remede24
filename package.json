@@ -1,0 +1,8 @@
+{
+  "name": "remede24-partage",
+  "version": "1.0.0",
+  "description": "Pages de partage REMÈDE24 avec titre et photo de l'article",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

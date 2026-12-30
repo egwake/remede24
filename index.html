@@ -56,6 +56,11 @@ nav a.cur{box-shadow:inset 0 -3px 0 var(--y)}
 .soc a[aria-label="LinkedIn"]{background:#0a66c2}
 .soc a[aria-label="E-mail"]{background:#5b667a}
 #menu{display:none}
+.rbar{background:var(--b)}
+.rbar .w{display:flex;overflow-x:auto;scrollbar-width:none}
+.rbar .w::-webkit-scrollbar{display:none}
+.rbar a{flex:0 0 auto;color:#fff;padding:13px 14px;font:600 14px system-ui;white-space:nowrap}
+.rbar a.cur{box-shadow:inset 0 -3px 0 var(--y)}
 button,.btn{font:600 14px system-ui;background:var(--y);color:var(--b);border:0;border-radius:4px;padding:9px 14px;cursor:pointer}
 .ic{background:none;color:#fff;font-size:22px;padding:4px 8px}
 nav{background:var(--b)}
@@ -124,6 +129,7 @@ body.dark input,body.dark textarea,body.dark select{background:#16213a;color:#e6
 <div class="w"><a class="logo" href="#/"></a><div class="hinfo" id="hinfo"></div><span><button class="ic" id="loupe" aria-label="Rechercher">⌕</button> <a class="btn" href="#/r/Le Direct">● Direct</a></span></div>
 <div class="soc hsoc" id="hsoc"></div><form id="sf" class="w"><input id="q" placeholder="Rechercher un article" aria-label="Rechercher"><button>Chercher</button></form>
 </header>
+<div id="rbar"></div>
 <div class="urg" id="urg"></div>
 <main class="w" id="app"></main>
 <footer><div class="w">
@@ -170,6 +176,8 @@ const $=s=>document.querySelector(s);
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // Envoi des vidéos (compte gratuit Cloudinary) : renseignez le nom du compte et le « upload preset » non signé
 const CLD={cloud:'',preset:''};
+// Adresse du service de partage (titre et photo de l'article dans les liens)
+const SHARE='https://remede24-partage.onrender.com';
 const url=u=>/^https:\/\//.test(u)?u:'';
 const date=d=>new Date(d).toLocaleString('fr-FR',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const pub=()=>A.filter(a=>a.d<=Date.now()).sort((a,b)=>b.d-a.d);
@@ -259,10 +267,15 @@ function vidHtml(u){
  if(/\.(mp4|webm|mov)(\?|$)|res\.cloudinary\.com/i.test(u))return `<video controls playsinline preload="metadata" src="${e(url(u))}" style="width:100%;border-radius:8px;margin:14px 0;background:#000"></video>`;
  return `<p class="share"><a href="${e(url(u))}" target="_blank" rel="noopener">▶ Voir la vidéo</a></p>`;
 }
+// Barre horizontale des rubriques, affichée en haut de chaque article
+function rubBar(cur){
+ const items=[['Accueil','#/'],...[...R,...TV.slice(0,4)].map(c=>[c,'#/r/'+c]),['Prestations','#/p/Nos prestations']];
+ return `<div class="rbar"><div class="w">${items.map(([t,h])=>`<a href="${h}"${t===cur?' class="cur"':''}>${e(t)}</a>`).join('')}</div></div>`;
+}
 function view(id){
  const a=pub().find(x=>x.id==id);if(!a)return '<h2>Article introuvable</h2>';
  if(!seen.has(a.id)){seen.add(a.id);a.n++;arts.doc(a.id).update({n:firebase.firestore.FieldValue.increment(1)}).catch(()=>{})}
- const link=encodeURIComponent(location.href),t=encodeURIComponent(a.t);
+ const link=encodeURIComponent(SHARE+'/a/'+a.id),t=encodeURIComponent(a.t);
  const min=Math.max(1,Math.ceil(a.b.split(/\s+/).length/200));
  return `<article><p class="meta"><a href="#/">Accueil</a> › <a href="#/r/${e(a.c)}">${e(a.c)}</a></p><h1>${e(a.t)}</h1>
  <p class="meta">Par ${e(a.a)}, ${date(a.d)}<br>${a.n} vue(s), ${min} min de lecture</p>
@@ -369,7 +382,7 @@ function render(){
  :k==='admin'?(ok?admin():(loginOpen?login():home())):home();
  if(k==='a')photos.doc(x).collection('p').orderBy('o').get().then(async s=>{let imgs=s.docs.map(q=>q.data().d);if(!imgs.length){const o=await photos.doc(x).get(),d=o.data()||{};imgs=d.imgs||(d.img?[d.img]:[])}if(!imgs.length)return;const img=$('#app .ph img');if(img)img.src=imgs[0];if(imgs.length>1)$('#app .ph').insertAdjacentHTML('afterend',`<div class="gal">${imgs.slice(1).map(s=>`<img src="${s}" alt="" loading="lazy" onclick="document.querySelector('#app .ph img').src=this.src">`).join('')}</div>`)}).catch(()=>{});
  if(k==='a'&&!A.some(a=>a.id===x))arts.doc(x).get().then(o=>{if(o.exists&&!A.some(a=>a.id===x)){A.push({...o.data(),id:x});render()}}).catch(()=>{});
- E=0;PICS=[];VIDF=[];brand();goPresence();markCur();
+ E=0;PICS=[];VIDF=[];brand();$('#rbar').innerHTML=rubBar(currentRub());goPresence();markCur();
  $('#urg').innerHTML=U?`<div class="w"><span>URGENT</span>${e(U)}</div>`:'';
  scrollTo(0,0);
 }
