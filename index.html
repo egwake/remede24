@@ -30,7 +30,7 @@ section{margin-bottom:36px}h2{font-size:23px;border-bottom:2px solid var(--l);pa
 .ph img{width:100%;height:100%;object-fit:cover}
 .une h1{font-size:clamp(26px,5vw,40px);margin:10px 0}
 .meta{font-size:13px;color:var(--g)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:24px}
 .grid h3{font-size:19px;margin:8px 0 4px}
 .tags{display:flex;flex-wrap:wrap;gap:8px}.tags a{border:1px solid var(--b);border-radius:20px;padding:5px 14px}
 .share{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.share a,.share button{background:var(--b);color:#fff;padding:8px 12px;border-radius:4px;font-size:14px}
@@ -44,6 +44,14 @@ footer .dev{user-select:none;-webkit-user-select:none;pointer-events:none;border
 body{background:#f7f8fb}
 header{box-shadow:0 4px 18px #0a2a5e40;border-bottom-width:3px}.logo{letter-spacing:.5px}
 .logo img{border-radius:50%;object-fit:cover}
+/* Adaptation à tous les écrans : rien ne doit dépasser la largeur de l'écran */
+html,body{overflow-x:hidden;max-width:100%}
+img,video,iframe{max-width:100%;height:auto}
+#app,article,section,.grid,.tags,.form,nav,nav .w,header .w{max-width:100%;min-width:0}
+header .w,nav .w,.tags{flex-wrap:wrap}
+h1,h2,h3,p,a,td,.body{overflow-wrap:anywhere}
+#sf input{min-width:0}
+footer form input{min-width:0}
 .gal{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gal img{width:110px;height:76px;object-fit:cover;border-radius:8px;cursor:pointer}
 h1,h2{letter-spacing:-.3px}h2{border:0;display:flex;align-items:center;gap:10px;padding:0}h2::before{content:"";width:5px;height:1em;background:var(--y);border-radius:3px;flex:none}
 .grid>a,.une{background:#fff;border-radius:14px;box-shadow:0 2px 16px #0a2a5e14;padding:12px}.une{display:block}.ph{border-radius:10px}.grid h3{margin-top:12px}
@@ -194,9 +202,14 @@ function admin(){
  <label>Logo (JPG ou PNG) <input type="file" id="lf" accept="image/png,image/jpeg,image/webp"></label><label><input type="checkbox" id="lx" style="width:auto"> Retirer le logo</label>
  <label>Slogan <input id="sl" value="${e(S.slogan)}"></label>
  ${NET.map(n=>`<label>${n} <input type="url" id="s${n}" value="${e(S[n])}"></label>`).join('')}<button>Enregistrer les paramètres</button></form>
+ <h2 style="margin-top:28px">Sécurité du compte</h2><form class="form" id="sec">
+ <input type="password" id="cp" required placeholder="Mot de passe actuel" autocomplete="current-password">
+ <input type="email" id="ne" placeholder="Nouvel e-mail (facultatif)" autocomplete="off">
+ <input type="password" id="np" placeholder="Nouveau mot de passe (facultatif, 6 caractères min.)" autocomplete="new-password">
+ <button>Mettre à jour le compte</button></form>
  <h2 style="margin-top:28px">Pages du site</h2><form class="form" id="pg"><select id="pn" aria-label="Page">${Object.keys(P).map(n=>`<option>${n}</option>`).join('')}</select><textarea id="pt" rows="6" aria-label="Texte de la page">${e(Object.values(P)[0])}</textarea><button>Enregistrer la page</button></form>
  <h2 style="margin-top:28px">Bandeau urgent</h2><form class="form" id="uf"><input id="u" value="${e(U)}" placeholder="Laisser vide pour masquer"><button>Mettre à jour le bandeau</button></form>
- <h2 style="margin-top:28px">Articles et statistiques</h2><table><tr><th>Titre</th><th>Vues</th><th></th></tr>${A.slice().sort((a,b)=>b.d-a.d).map(a=>`<tr><td>${e(a.t)}${a.d>Date.now()?' (programmé)':''}</td><td>${a.n}</td><td><button data-edit="${a.id}">Modifier</button> <button data-del="${a.id}">Supprimer</button></td></tr>`).join('')}</table>`;
+ <h2 style="margin-top:28px">Articles et statistiques</h2><div style="overflow-x:auto"><table><tr><th>Titre</th><th>Vues</th><th></th></tr>${A.slice().sort((a,b)=>b.d-a.d).map(a=>`<tr><td>${e(a.t)}${a.d>Date.now()?' (programmé)':''}</td><td>${a.n}</td><td><button data-edit="${a.id}">Modifier</button> <button data-del="${a.id}">Supprimer</button></td></tr>`).join('')}</table></div>`;
 }
 function render(){
  const [,k,x]=decodeURIComponent(location.hash).split('/');
@@ -222,6 +235,15 @@ document.addEventListener('submit',ev=>{
  if(id==='sf')location.hash='/s/'+$('#q').value.replace(/\//g,' ');
  if(id==='nl')db.collection('abonnes').add({email:form.querySelector('input').value.trim()}).then(()=>{alert('Merci pour votre abonnement.');form.reset()}).catch(fail);
  if(id==='uf')site.set({U:$('#u').value.trim()},{merge:true}).then(()=>{alert('Bandeau mis à jour.');return refresh()}).catch(fail);
+ if(id==='sec'){
+  const u=auth.currentUser,cp=$('#cp').value,ne=$('#ne').value.trim(),np=$('#np').value;
+  if(!ne&&!np)return alert('Indiquez un nouvel e-mail ou un nouveau mot de passe.');
+  if(np&&np.length<6)return alert('Le nouveau mot de passe doit contenir au moins 6 caractères.');
+  // Confirme d'abord l'identité avec le mot de passe actuel, puis applique les changements
+  u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,cp))
+   .then(async()=>{if(ne)await u.updateEmail(ne);if(np)await u.updatePassword(np);form.reset();alert('Compte mis à jour.')})
+   .catch(err=>alert(err.code==='auth/wrong-password'||err.code==='auth/invalid-credential'?'Mot de passe actuel incorrect.':'Échec de la mise à jour : '+(err.message||err)));
+ }
  if(id==='pg'){const n=$('#pn').value,t=$('#pt').value;site.set({P:{[n]:t}},{merge:true}).then(()=>{P[n]=t;alert('Page enregistrée.')}).catch(fail)}
  if(id==='st'){const f=$('#lf').files[0];
   (f?roundLogo(f,256).then(toData):Promise.resolve(null))
