@@ -119,7 +119,27 @@ body.dark h1,body.dark h2,body.dark h3{color:var(--y)}
 body.dark .grid>a,body.dark .une{background:#16213a;color:#e6edf7}
 body.dark .meta{color:#9fb0c8}
 body.dark input,body.dark textarea,body.dark select{background:#16213a;color:#e6edf7;border-color:#24314d}
+/* En-tête : ville et date sur leur propre ligne, nom et slogan complets */
+header .hinfo{display:block;text-align:center;padding-top:6px;padding-bottom:2px;white-space:normal;font-size:12px;opacity:.9}
+header .lname{font-size:clamp(17px,5vw,24px);white-space:normal;overflow:visible;line-height:1.15}
+header .lslog{white-space:normal;overflow:visible;line-height:1.3}
+/* Bandeau urgent illustré */
+.ucard{position:relative;max-width:540px;margin:14px auto 22px;aspect-ratio:4/5;background:#000;overflow:hidden;color:#fff}
+.umedia{position:absolute;top:0;left:0;width:100%;height:72%}
+.umedia img,.umedia video,.umedia iframe{width:100%;height:100%;max-width:none;object-fit:cover;border:0;display:block}
+.ushade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 45%,#000c 62%,#000 73%)}
+.utag{position:absolute;top:12px;left:12px;background:#10275c;padding:8px 10px;text-align:center;font:700 18px Oswald,'Arial Narrow',sans-serif;pointer-events:none}
+.utag b{display:block;background:#e31b23;padding:0 8px;margin-top:5px;font-size:15px}
+.utxt{position:absolute;left:5%;right:5%;bottom:4%}
+.utxt::before,.utxt::after{content:"";display:block;height:4px;background:#1d3a78}
+.utxt::before{width:18%;margin-bottom:10px}.utxt::after{width:60%;margin:12px 0 0 auto}
+.utxt p{font:700 clamp(19px,5.6vw,32px)/1.18 Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;overflow-wrap:break-word}
+.utxt em{font-style:normal;color:#3f7cf0}
+.usig{display:inline-block;margin-top:10px;background:#1d3a78;font:italic 700 13px system-ui;padding:5px 14px}
+.usound{position:absolute;top:12px;right:12px}
+.ucard.yt{aspect-ratio:auto;padding-top:96px}.yt .umedia{position:relative;height:auto;aspect-ratio:16/9}.yt .utxt{position:static;margin:14px 5%}.yt .ushade{display:none}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&display=swap" rel="stylesheet">
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#0a2a5e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -130,7 +150,8 @@ body.dark input,body.dark textarea,body.dark select{background:#16213a;color:#e6
 <body>
 <div id="bar"></div>
 <header>
-<div class="w"><a class="logo" href="#/"></a><div class="hinfo" id="hinfo"></div><span><button class="ic" id="loupe" aria-label="Rechercher">⌕</button> <a class="btn" href="#/r/Le Direct">● Direct</a></span></div>
+<div class="hinfo w" id="hinfo"></div>
+<div class="w"><a class="logo" href="#/"></a><span><button class="ic" id="loupe" aria-label="Rechercher">⌕</button> <a class="btn" href="#/r/Le Direct">● Direct</a></span></div>
 <div class="soc hsoc" id="hsoc"></div><form id="sf" class="w"><input id="q" placeholder="Rechercher un article" aria-label="Rechercher"><button>Chercher</button></form>
 </header>
 <div id="rbar"></div>
@@ -168,7 +189,7 @@ const P={'Qui sommes-nous ?':"REMÈDE24 est une plateforme médiatique numériqu
 const RTDB_URL='';
 firebase.initializeApp({databaseURL:RTDB_URL||undefined,apiKey:"AIzaSyC5d3oEhRDJ3ce7EwvuhAxBXdMgZh1SLBI",authDomain:"remede24.firebaseapp.com",projectId:"remede24",storageBucket:"remede24.firebasestorage.app",messagingSenderId:"1074965334030",appId:"1:1074965334030:web:b87b0b48234ef5ef33145f"});
 const auth=firebase.auth(),db=firebase.firestore(),arts=db.collection('articles'),photos=db.collection('photos'),site=db.doc('config/site'),seen=new Set();
-let A=[],U='';
+let A=[],U='',UB={};
 let ok=false;
 let S={logo:'',slogan:'Informer. Éclairer. Agir.',Facebook:'https://facebook.com',Instagram:'https://instagram.com',X:'https://x.com',YouTube:'https://youtube.com',TikTok:'https://tiktok.com',WhatsApp:'https://whatsapp.com'},E=0,PICS=[],VIDF=[];
 const NET=['Facebook','Instagram','X','YouTube','TikTok','WhatsApp'];
@@ -250,7 +271,7 @@ function brand(){
  applyTheme();
  $('#slogan').textContent=S.slogan;
  $('#copytxt').textContent=S.copy||`© ${S.nom||'REMÈDE24'} - ${new Date().getFullYear()}`;
- $('#hinfo').innerHTML=`${e(S.ville||'')}<br>${new Date().toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}`;
+ $('#hinfo').textContent=[S.ville,new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})].filter(Boolean).join(' · ');
  $('#bar').innerHTML='';
  $('#hsoc').innerHTML=$('#soc').innerHTML=NET.filter(n=>url(S[n])).map(n=>`<a href="${e(S[n])}" aria-label="${n}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24">${ICO[n]}</svg></a>`).join('');
 }
@@ -298,7 +319,7 @@ async function refresh(){
   const q=ok?arts.orderBy('d','desc').limit(100):arts.where('d','<=',Date.now()).orderBy('d','desc').limit(30);
   // Les deux requêtes partent en même temps au lieu de l'une après l'autre
   const [sc,snap]=await Promise.all([site.get(),q.get()]);
-  const c=sc.data()||{};U=c.U||'';S={...S,...c.S};Object.assign(P,c.P);
+  const c=sc.data()||{};U=c.U||'';UB=c.UB||{};S={...S,...c.S};Object.assign(P,c.P);
   A=snap.docs.map(x=>({...x.data(),id:x.id}));
   const [,k,x]=location.hash.split('/');
   if(k==='a'&&!A.some(a=>a.id===x)){const one=await arts.doc(x).get().catch(()=>null);if(one&&one.exists)A.push({...one.data(),id:x})}
@@ -379,8 +400,40 @@ function admin(){
  <input type="password" id="np" placeholder="Nouveau mot de passe (facultatif, 6 caractères min.)" autocomplete="new-password">
  <button>Mettre à jour le compte</button></form>
  <h2 style="margin-top:28px">Pages du site</h2><form class="form" id="pg"><select id="pn" aria-label="Page">${Object.keys(P).map(n=>`<option>${n}</option>`).join('')}</select><textarea id="pt" rows="6" aria-label="Texte de la page">${e(Object.values(P)[0])}</textarea><button>Enregistrer la page</button></form>
- <h2 style="margin-top:28px">Bandeau urgent</h2><form class="form" id="uf"><input id="u" value="${e(U)}" placeholder="Laisser vide pour masquer"><button>Mettre à jour le bandeau</button></form>
+ <h2 style="margin-top:28px">Bandeau urgent</h2><form class="form" id="uf"><label>Texte (laisser vide pour masquer) <input id="u" value="${e(U)}"></label>
+ <label>Fin du texte en bleu (facultatif) <input id="uhl" value="${e(UB.hl||'')}"></label>
+ <label>Signature (facultatif) <input id="usig" value="${e(UB.sig||'')}"></label>
+ <label>Photo ou vidéo (facultatif) <input type="file" id="um" accept="image/jpeg,image/png,image/webp,video/*"></label>
+ <label>Ou lien d'une vidéo (YouTube, MP4) <input type="url" id="uvl" value="${e(UB.vid||'')}"></label>
+ <label><input type="checkbox" id="ux" style="width:auto"> Retirer la photo ou la vidéo</label><button id="ub">Mettre à jour le bandeau</button></form>
  <h2 style="margin-top:28px">Articles et statistiques</h2><div style="overflow-x:auto"><table><tr><th>Titre</th><th>Vues</th><th></th></tr>${A.slice().sort((a,b)=>b.d-a.d).map(a=>`<tr><td>${e(a.t)}${a.d>Date.now()?' (programmé)':''}</td><td>${a.n}</td><td><button data-edit="${a.id}">Modifier</button> <button data-del="${a.id}">Supprimer</button></td></tr>`).join('')}</table></div>`;
+}
+function showUrgent(accueil){
+ const box=$('#urg');box.className=accueil?'':'urg';
+ if(!U){box.className='';box.innerHTML='';return}
+ if(!accueil){box.innerHTML=`<div class="w"><span>URGENT</span>${e(U+' '+(UB.hl||''))}</div>`;return}
+ const v=url(UB.vid||''),yt=v.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/);
+ const media=yt?`<iframe src="https://www.youtube.com/embed/${yt[1]}" title="Vidéo" allowfullscreen></iframe>`
+  :v?`<video src="${e(v)}" autoplay muted loop playsinline></video>`
+  :UB.img?`<img src="${e(UB.img)}" alt="">`:'';
+ box.innerHTML=`<div class="w"><div class="ucard${yt?' yt':''}"><div class="umedia">${media}</div><div class="ushade"></div>
+  <div class="utag">URGENT<b>REMÈDE24</b></div>${v&&!yt?'<button type="button" class="usound" onclick="const m=this.parentNode.querySelector(\'video\');m.muted=!m.muted;this.textContent=m.muted?\'🔇\':\'🔊\'">🔇</button>':''}
+  <div class="utxt"><p>${e(U)} <em>${e(UB.hl||'')}</em></p>${UB.sig?`<span class="usig">${e(UB.sig)}</span>`:''}</div></div></div>`;
+}
+async function saveUrgent(){
+ const btn=$('#ub'),f=$('#um').files[0],link=$('#uvl').value.trim();
+ let img=UB.img||'',vid=link;
+ if(link!==(UB.vid||'')&&link)img='';
+ btn.disabled=true;btn.textContent='Envoi en cours…';
+ try{
+  if(f&&/^video\//.test(f.type)){
+   if(!CLD.cloud||!CLD.preset)throw new Error("l'envoi de vidéos n'est pas configuré (Cloudinary). Utilisez un lien vidéo.");
+   vid=await uploadVideo(f);img='';
+  }else if(f){img=await toData(await shrink(f,900,'image/jpeg'));vid=''}
+  if($('#ux').checked){img='';vid=''}
+  await site.set({U:$('#u').value.trim(),UB:{img,vid,hl:$('#uhl').value.trim(),sig:$('#usig').value.trim()}},{merge:true});
+  alert('Bandeau mis à jour.');await refresh();
+ }catch(err){btn.disabled=false;btn.textContent='Mettre à jour le bandeau';if(err)fail(err)}
 }
 function render(){
  const [,k,x]=decodeURIComponent(location.hash).split('/');
@@ -393,7 +446,7 @@ function render(){
  if(k==='a')photos.doc(x).collection('p').orderBy('o').get().then(async s=>{let imgs=s.docs.map(q=>q.data().d);if(!imgs.length){const o=await photos.doc(x).get(),d=o.data()||{};imgs=d.imgs||(d.img?[d.img]:[])}if(!imgs.length)return;const img=$('#app .ph img');if(img)img.src=imgs[0];if(imgs.length>1)$('#app .ph').insertAdjacentHTML('afterend',`<div class="gal">${imgs.slice(1).map(s=>`<img src="${s}" alt="" loading="lazy" onclick="document.querySelector('#app .ph img').src=this.src">`).join('')}</div>`)}).catch(()=>{});
  if(k==='a'&&!A.some(a=>a.id===x))arts.doc(x).get().then(o=>{if(o.exists&&!A.some(a=>a.id===x)){A.push({...o.data(),id:x});render()}}).catch(()=>{});
  E=0;PICS=[];VIDF=[];brand();$('#rbar').innerHTML=rubBar(currentRub());goPresence();markCur();
- $('#urg').innerHTML=U?`<div class="w"><span>URGENT</span>${e(U)}</div>`:'';
+ showUrgent(!k);
  scrollTo(0,0);
 }
 $('#cats').innerHTML=R.map(c=>`<a href="#/r/${c}">${c}</a>`).join('');
@@ -404,7 +457,7 @@ document.addEventListener('submit',ev=>{
  if(id==='lg')auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).then(()=>auth.signInWithEmailAndPassword($('#em').value.trim(),$('#pw').value)).catch(()=>alert('E-mail ou mot de passe incorrect, ou connexion impossible.'));
  if(id==='sf')location.hash='/s/'+$('#q').value.replace(/\//g,' ');
  if(id==='nl')db.collection('abonnes').add({email:form.querySelector('input').value.trim()}).then(()=>{alert('Merci pour votre abonnement.');form.reset()}).catch(fail);
- if(id==='uf')site.set({U:$('#u').value.trim()},{merge:true}).then(()=>{alert('Bandeau mis à jour.');return refresh()}).catch(fail);
+ if(id==='uf')saveUrgent();
  if(id==='ap'){const f=$('#bg').files[0];
   (f?shrink(f,1200,'image/jpeg').then(toData):Promise.resolve(null))
   .then(img=>{
